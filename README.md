@@ -12,6 +12,6 @@ Modos: Vs. Bot (3 níveis), Contrarrelógio (10 rodadas), Sala P2P e Desafio do 
 
 ## Observações
 
-- Versão atual: **Simulador v2.1** (visível no rodapé do lobby) — polimento de tela + latência: entrada no pointerdown, som pré-renderizado, próxima rodada pré-montada, P2P com canal rápido, claim por timestamp sincronizado e largada agendada.
+- Versão atual: **Simulador v2.3** (visível no rodapé do lobby) — v2.2 corrigiu justiça/largada após teste de carga com 30 duplas; v2.3 adiciona **reserva TURN (Cloudflare)** para redes onde a conexão direta é impossível (4G/CGNAT): credencial temporária buscada em paralelo ao abrir a Sala P2P, direto continua direto sem delay, sala mostra "direto" ou "via reserva" com o ping, e `?relay=1` força a reserva para testar. Detalhes em `worker/README.md`.
 - PWA: `index.html` abre o jogo direto e `sw.js` guarda o shell (HTML network-first, cache só para offline).
 - Dados (perfil, moedas, estatísticas) ficam salvos só no navegador do aparelho.

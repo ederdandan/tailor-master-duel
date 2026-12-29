@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="ESTILO RUSH: Duel — duelo de agilidade visual com moldes de roupa, bot, sala P2P, contrarrelógio e desafio do dia.">
-<title>ESTILO RUSH: Duel — Simulador v2.2</title>
+<title>ESTILO RUSH: Duel — Simulador v2.3</title>
 <style>
 :root{
   --bg:#0f172a; --bg2:#111c33; --card:rgba(30,41,59,.94); --card2:#1e293b; --border:#3b4c68;
@@ -421,7 +421,7 @@ input{font:inherit}
     </section>
 
     <div class="stats-row" id="lobby-stats"></div>
-    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.2 · feito para validar no celular e no PC</div>
+    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.3 · feito para validar no celular e no PC</div>
   </div>
 </div>
 
@@ -546,7 +546,7 @@ input{font:inherit}
       <button id="btn-restore-defaults" class="btn btn-soft">Restaurar padrões</button>
       <button id="btn-reset-stats" class="btn btn-danger">Zerar estatísticas e moedas</button>
     </div>
-    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.2</p>
+    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.3</p>
   </div>
 </div>
 
@@ -629,13 +629,13 @@ input{font:inherit}
 <script>
 'use strict';
 /* ================================================================
-   ESTILO RUSH: Duel — Simulador v2.2
+   ESTILO RUSH: Duel — Simulador v2.3
    Arquivo único, sem CDN no núcleo. PeerJS carrega sob demanda
    só ao usar a Sala P2P. Ao publicar como PWA: servir junto um
    sw.js (cache do index) — o registro abaixo já está pronto e
    protegido; a partir de file:// ele simplesmente não roda.
    ================================================================ */
-const VERSION = 'Simulador v2.2';
+const VERSION = 'Simulador v2.3';
 const $ = (id) => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const fmtS = (ms) => (ms/1000).toFixed(1).replace('.', ',') + 's';
@@ -2000,7 +2000,7 @@ const p2p = {
   lastReactionSent:0, lastReactionRecv:0,
   samples:[], pingSeq:0, lastSeen:0, oppSynced:false, unstableWarned:false,
   pendingClaim:null, claimRetryTimer:0, pendingVerdict:null, verdictTimer:0, verdictTries:0,
-  watchdogTimer:null, onGone:null
+  watchdogTimer:null, onGone:null, route:null /* 'direto' | 'reserva' (TURN) */
 };
 const rttRef = () => { const a=p2p.samples.map(x=>x.rtt).sort((x,y)=>x-y);
   return a.length ? a[Math.floor(a.length/2)] : (p2p.bestRtt || 120); };
@@ -2016,11 +2016,62 @@ function scheduleClaimRetry(ms){
     scheduleClaimRetry(600);
   }, ms);
 }
-const ICE_CONFIG = {config:{iceServers:[
+const STUN_SERVERS = [
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
   {urls:'stun:stun.cloudflare.com:3478'}
-]}};
+];
+/* Reserva TURN (Cloudflare): credencial temporária buscada em paralelo ao
+   abrir a Sala P2P. Quem conecta direto continua direto, sem delay; a
+   reserva só entra se o caminho direto for impossível (4G/CGNAT/rede
+   fechada). Se a busca falhar, segue só com STUN, como antes.
+   ?relay=1 força a reserva (teste da rota TURN). */
+const TURN_CRED_URL = 'https://estilo-rush-turn.catequeseemcancao.workers.dev/ice-servers';
+const FORCE_RELAY = new URLSearchParams(location.search).get('relay') === '1';
+let turnCache = null;      /* {iceServers, expiresAt} */
+let turnPromise = null;
+function fetchTurnCredentials(){
+  if (turnCache && turnCache.expiresAt - Date.now() > 5*60*1000) return Promise.resolve(turnCache);
+  if (turnPromise) return turnPromise;
+  turnPromise = (async ()=>{
+    try{
+      const ctl = new AbortController();
+      const timer = setTimeout(()=>ctl.abort(), 2500);
+      const res = await fetch(TURN_CRED_URL, {signal:ctl.signal});
+      clearTimeout(timer);
+      if (!res.ok) return null;
+      const data = await res.json();
+      const servers = Array.isArray(data.iceServers) ? data.iceServers : null;
+      if (!servers || !servers.some(x=>x && x.username && x.credential)) return null;
+      turnCache = {iceServers:servers, expiresAt: data.expiresAt || (Date.now() + 3600*1000)};
+      return turnCache;
+    }catch(e){ return null; }
+    finally{ turnPromise = null; }
+  })();
+  return turnPromise;
+}
+function iceConfig(){
+  const turn = (turnCache && turnCache.expiresAt > Date.now()) ? turnCache.iceServers : [];
+  const cfg = {iceServers:[...STUN_SERVERS, ...turn]};
+  if (FORCE_RELAY) cfg.iceTransportPolicy = 'relay';
+  return {config:cfg};
+}
+/* descobre se o par ICE escolhido é direto ou via reserva (TURN) */
+async function detectRoute(conn){
+  try{
+    const pc = conn && conn.peerConnection;
+    if (!pc || !pc.getStats) return;
+    const stats = await pc.getStats();
+    let pair = null;
+    stats.forEach(r=>{ if (r.type==='candidate-pair' && (r.selected || (r.state==='succeeded' && r.nominated))) pair = r; });
+    if (!pair) stats.forEach(r=>{ if (r.type==='transport' && r.selectedCandidatePairId) pair = stats.get(r.selectedCandidatePairId); });
+    if (!pair) return;
+    const local = stats.get(pair.localCandidateId), remote = stats.get(pair.remoteCandidateId);
+    const relay = (local && local.candidateType==='relay') || (remote && remote.candidateType==='relay');
+    p2p.route = relay ? 'reserva' : 'direto';
+    updateNetHud();
+  }catch(e){}
+}
 let peerJsPromise = null;
 function loadPeerJS(){
   if (window.Peer) return Promise.resolve();
@@ -2043,10 +2094,12 @@ function preloadPeerJS(){
   else setTimeout(run, 1200);
 }
 async function warmBroker(){
+  fetchTurnCredentials(); /* reserva em paralelo, sem travar a tela */
   try{ await loadPeerJS(); }catch(e){ return; }
   if (p2p.peer || p2p.warmPeer || p2p.conn) return;
   try{
-    const warm = new Peer(ICE_CONFIG);
+    const warm = new Peer(iceConfig());
+    warm._erTurn = !!turnCache;
     p2p.warmPeer = warm;
     warm.on('error', ()=>{ if (p2p.warmPeer===warm) p2p.warmPeer=null; });
   }catch(e){}
@@ -2090,14 +2143,14 @@ async function createRoom(attempt=1){
   p2p.isHost = true; p2p.meReady=false; p2p.oppReady=false; p2p.oppName=''; p2p.oppProfile=null;
   $('created-room-box').classList.add('hidden');
   p2pStatus('Abrindo a sala… o código aparece quando ela estiver pronta.');
-  try{ await loadPeerJS(); }
+  try{ await Promise.all([loadPeerJS(), fetchTurnCredentials()]); }
   catch(e){
     p2p.creating=false;
     p2pStatus('Não consegui carregar o modo P2P (sem internet?). Confira a conexão e toque em Criar sala de novo.','err');
     return;
   }
   const code = randomCode();
-  const peer = new Peer('estilo-rush-' + code, ICE_CONFIG);
+  const peer = new Peer('estilo-rush-' + code, iceConfig());
   p2p.peer = peer;
   const openTimeout = setTimeout(()=>{
     if (p2p.peer===peer && !p2p.roomCode){
@@ -2133,13 +2186,18 @@ async function joinRoom(code){
   p2pLeave(false);
   p2p.isHost=false; p2p.meReady=false; p2p.oppReady=false; p2p.oppName=''; p2p.oppProfile=null;
   p2pStatus(`Procurando a sala ${code}…`);
-  try{ await loadPeerJS(); }
+  try{ await Promise.all([loadPeerJS(), fetchTurnCredentials()]); }
   catch(e){
     p2p.joining=false;
     p2pStatus('Não consegui carregar o modo P2P (sem internet?). Confira a conexão e tente de novo.','err');
     return;
   }
-  const peer = (p2p.warmPeer && !p2p.warmPeer.destroyed) ? p2p.warmPeer : new Peer(ICE_CONFIG);
+  let peer = (p2p.warmPeer && !p2p.warmPeer.destroyed) ? p2p.warmPeer : null;
+  if (peer && turnCache && !peer._erTurn){
+    try{ peer.destroy(); }catch(e){}
+    peer = null;
+  }
+  if (!peer){ peer = new Peer(iceConfig()); peer._erTurn = !!turnCache; }
   p2p.warmPeer = null;
   p2p.peer = peer;
   let settled = false;
@@ -2233,6 +2291,7 @@ function setupConn(conn){
       }catch(e){}
     }
     sendPing(); schedulePing(); startWatchdog();
+    detectRoute(conn); setTimeout(()=>detectRoute(conn), 1500);
     syncP2PPlayers();
   });
   conn.on('data', onP2PData);
@@ -2450,8 +2509,9 @@ function onP2PData(d){
 }
 function updateNetHud(){
   const label = p2p.pingMs ? `${p2p.pingMs}ms${p2p.jitterMs!==null ? ' ±'+p2p.jitterMs : ''}` : '';
+  const route = p2p.route ? (p2p.route==='reserva' ? ' · via reserva' : ' · direto') : '';
   const el = $('p2p-net');
-  if (el) el.textContent = label ? `📶 Ping ${label}` : '';
+  if (el) el.textContent = label ? `📶 Ping ${label}${route}` : (route ? `📶 Conexão${route}` : '');
   if (match.active && match.mode==='p2p'){
     $('game-status-text').textContent = `Rodada ${match.round}` + (label ? ` · ${label}` : '');
   }
@@ -2475,7 +2535,7 @@ function p2pLeave(notify){
   try{ p2p.peer && p2p.peer.destroy(); }catch(e){}
   p2p.conn=null; p2p.fastConn=null; p2p.peer=null; p2p.roomCode=null;
   p2p.meReady=false; p2p.oppReady=false; p2p.pingMs=null; p2p.bestRtt=null;
-  p2p.jitterMs=null; p2p.clockOffset=0; p2p.hostClaimAt=0; p2p.guestClaimAt=0; p2p.guestClaimRound=0;
+  p2p.jitterMs=null; p2p.clockOffset=0; p2p.hostClaimAt=0; p2p.guestClaimAt=0; p2p.guestClaimRound=0; p2p.route=null;
   $('created-room-box').classList.add('hidden');
 }
 
@@ -2732,7 +2792,9 @@ if (new URLSearchParams(location.search).has('debug')){
     state:()=>JSON.parse(JSON.stringify({S, match:{...match, timers:undefined, raf:undefined, nextPrepared: match.nextPrepared ? {round:match.nextPrepared.round, seed:match.nextPrepared.seed} : null}, p2p:{...p2p, peer:undefined, conn:undefined, fastConn:undefined, warmPeer:undefined, pingTimer:undefined, resolveTimer:undefined}, latency})),
     setCoins:(n)=>{ S.stats.coins=n; saveState(); syncLobby(); },
     setCorrect:(n)=>{ S.stats.totalCorrect=n; saveState(); syncLobby(); },
-    matchRef:match, p2pRef:p2p, p2pData:onP2PData, claimBell
+    matchRef:match, p2pRef:p2p, p2pData:onP2PData, claimBell,
+    turnState:()=>({cached:!!turnCache, expiresAt:turnCache?turnCache.expiresAt:null, forceRelay:FORCE_RELAY, route:p2p.route}),
+    fetchTurn:fetchTurnCredentials, iceConfig
   };
 }
 </script>
