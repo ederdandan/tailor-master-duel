@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="ESTILO RUSH: Duel — duelo de agilidade visual com moldes de roupa, bot, sala P2P, contrarrelógio e desafio do dia.">
-<title>ESTILO RUSH: Duel — Simulador v2.1</title>
+<title>ESTILO RUSH: Duel — Simulador v2.2</title>
 <style>
 :root{
   --bg:#0f172a; --bg2:#111c33; --card:rgba(30,41,59,.94); --card2:#1e293b; --border:#3b4c68;
@@ -122,6 +122,7 @@ input{font:inherit}
 #screen-game.with-tutorial .board-wrap{width:min(94vw,40dvh,520px)}
 #screen-game.with-tutorial #target-card-box{width:clamp(88px,22vw,110px);height:clamp(88px,22vw,110px)}
 .board-frame{width:100%;height:100%;background:var(--orange);padding:8px;border-radius:20px;border:2px solid #fdba74;box-shadow:0 8px 0 #c2410c,0 18px 38px rgba(0,0,0,.5)}
+#screen-game.preparing #board-stage,#screen-game.preparing #target-card-box{filter:blur(20px) saturate(.55)}
 #board-stage{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:#0b1220;touch-action:none;cursor:pointer}
 #board-svg{width:100%;height:100%;display:block}
 #hint-overlay{position:absolute;width:33.3333%;height:33.3333%;border:4px solid var(--amber);border-radius:12px;box-shadow:0 0 24px rgba(251,191,36,.95);pointer-events:none;z-index:10;animation:hintPulse .8s ease-in-out infinite}
@@ -420,7 +421,7 @@ input{font:inherit}
     </section>
 
     <div class="stats-row" id="lobby-stats"></div>
-    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.1 · feito para validar no celular e no PC</div>
+    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.2 · feito para validar no celular e no PC</div>
   </div>
 </div>
 
@@ -545,7 +546,7 @@ input{font:inherit}
       <button id="btn-restore-defaults" class="btn btn-soft">Restaurar padrões</button>
       <button id="btn-reset-stats" class="btn btn-danger">Zerar estatísticas e moedas</button>
     </div>
-    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.1</p>
+    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.2</p>
   </div>
 </div>
 
@@ -628,13 +629,13 @@ input{font:inherit}
 <script>
 'use strict';
 /* ================================================================
-   ESTILO RUSH: Duel — Simulador v2.1
+   ESTILO RUSH: Duel — Simulador v2.2
    Arquivo único, sem CDN no núcleo. PeerJS carrega sob demanda
    só ao usar a Sala P2P. Ao publicar como PWA: servir junto um
    sw.js (cache do index) — o registro abaixo já está pronto e
    protegido; a partir de file:// ele simplesmente não roda.
    ================================================================ */
-const VERSION = 'Simulador v2.1';
+const VERSION = 'Simulador v2.2';
 const $ = (id) => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const fmtS = (ms) => (ms/1000).toFixed(1).replace('.', ',') + 's';
@@ -950,6 +951,9 @@ function later(fn, ms){
 }
 function clearTimers(){
   match.timers.forEach(id=>clearTimeout(id)); match.timers.clear();
+  if (p2p.resolveTimer){ clearTimeout(p2p.resolveTimer); p2p.resolveTimer=0; }
+  if (p2p.claimRetryTimer){ clearTimeout(p2p.claimRetryTimer); p2p.claimRetryTimer=0; }
+  if (p2p.verdictTimer){ clearTimeout(p2p.verdictTimer); p2p.verdictTimer=0; }
   if (match.raf) cancelAnimationFrame(match.raf); match.raf = 0;
 }
 const oppName = () => match.mode==='bot' ? BOTS[S.config.difficulty].name
@@ -1037,6 +1041,7 @@ function syncLobby(){
     if (!p2p.conn || !p2p.conn.open){ startBtn.textContent = 'Aguardando oponente…'; startBtn.disabled = true; }
     else if (!p2p.meReady){ startBtn.textContent = 'Estou pronto ✔'; startBtn.disabled = false; }
     else if (!p2p.oppReady){ startBtn.textContent = 'Aguardando o oponente ficar pronto…'; startBtn.disabled = true; }
+    else if (!syncReady() || !p2p.oppSynced){ startBtn.textContent = 'Sincronizando relógios…'; startBtn.disabled = true; }
     else if (p2p.isHost){ startBtn.textContent = 'INICIAR DUELO →'; startBtn.disabled = false; }
     else { startBtn.textContent = 'Pronto! Aguardando o anfitrião iniciar…'; startBtn.disabled = true; }
   } else {
@@ -1343,9 +1348,11 @@ function startRound(roundNum, startAtLocal=null){
   startClockLoop();
   if (delay > 30){
     match.locked = true;
+    $('screen-game').classList.add('preparing');  /* sem preview: ninguém estuda o tabuleiro antes da largada */
     showSticker('⏳','Prepare-se…','linear-gradient(135deg,#0284c7,#6366f1)');
-    later(()=>{ if (match.active && match.round===roundNum){ match.locked=false; } }, delay);
-  }
+    later(()=>{ if (match.active && match.round===roundNum){
+      match.locked=false; $('screen-game').classList.remove('preparing'); } }, delay);
+  } else $('screen-game').classList.remove('preparing');
   if (match.mode==='bot') startBot();
   else { $('opp-bar-fill').style.transform = match.mode==='p2p' ? 'scaleX(1)' : 'scaleX(0)'; }
   precomputeNextRound();
@@ -1518,6 +1525,7 @@ function awardRound(elapsed){
 function onRoundWin(source='bell', advanceMs=null){
   if (match.decided) return;
   match.decided = true; match.locked = true;
+  match.decidedWinner = match.mode==='p2p' ? (p2p.isHost?'host':'guest') : 'me';
   const elapsed = performance.now() - match.roundStart;
   match.scoreMe += 1;
   S.stats.streak += 1;
@@ -1537,6 +1545,7 @@ function onRoundWin(source='bell', advanceMs=null){
 function onRoundLose(msg, advanceMs=null){
   if (match.decided) return;
   match.decided = true; match.locked = true;
+  match.decidedWinner = match.mode==='p2p' ? (p2p.isHost?'guest':'host') : 'opp';
   const elapsed = performance.now() - match.roundStart;
   match.scoreOpp += 1;
   S.stats.streak = 0;
@@ -1547,6 +1556,17 @@ function onRoundLose(msg, advanceMs=null){
   showSticker('😅', msg || 'Passou perto!', 'linear-gradient(135deg,#e11d48,#f97316)');
   showExactHint();
   scheduleAdvance(advanceMs ?? 1250);
+}
+function onRoundTie(advanceMs=null){
+  if (match.decided) return;
+  match.decided = true; match.locked = true; match.decidedWinner = 'tie';
+  const elapsed = performance.now() - match.roundStart;
+  match.history.push({round:match.round, result:'tie', ms:Math.round(elapsed), coins:0});
+  match.decidedAt = performance.now();
+  saveSoon(); updateHUD();
+  AudioFX.play('bell'); buzz([40,40,40]);
+  showSticker('📸','Foto-finish: empate! Rodada de novo.','linear-gradient(135deg,#0284c7,#6366f1)');
+  scheduleAdvance(advanceMs ?? 1100);
 }
 function showExactHint(){
   const o = $('hint-overlay');
@@ -1604,17 +1624,19 @@ function claimBell(atMs){
       const epochAt = Date.now() - (performance.now() - at);
       if (p2p.isHost){
         p2p.hostClaimAt = epochAt;
-        /* janela curta p/ um claim do convidado com toque anterior chegar */
-        const windowMs = clamp(((p2p.bestRtt || 100)/2) + 50, 70, 320);
-        p2p.resolveTimer = setTimeout(()=>hostResolveClaim(), windowMs);
+        p2pSendFast({type:'hostTap', r:match.roundId});  /* retorno provisório imediato p/ convidado */
+        if (p2p.guestClaimAt) hostResolveClaim();
+        else {
+          /* janela adaptativa p/ um claim do convidado com toque anterior chegar */
+          const windowMs = clamp(rttRef()/2 + (p2p.jitterMs||0)*0.8 + 40, 80, 450);
+          p2p.resolveTimer = setTimeout(()=>hostResolveClaim(), windowMs);
+        }
       } else {
         const msg = {type:'claim', r:match.roundId, s:match.player.stencil,
                      x:match.player.col, y:match.player.row, g:match.player.rotation, at:epochAt};
+        p2p.pendingClaim = msg;
         sendClaimTriplicate(msg);
-        later(()=>{ if (match.active && !match.decided && match.locked){
-          match.locked=false; match.resolving=false;
-          showSticker('⚠️','Sem resposta do anfitrião','linear-gradient(135deg,#d97706,#e11d48)');
-        }}, 6000);
+        scheduleClaimRetry(300);
       }
     } else onRoundWin();
     return;
@@ -1731,7 +1753,7 @@ function showSummary(){
   $('summary-grid').innerHTML = cells.map(([k,v]) =>
     `<div class="summary-cell"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   $('summary-history').innerHTML = match.history.map(h =>
-    `<div><span>Rodada ${h.round} ${h.result==='win'?'🟩 acertou':'🟥 oponente'}</span><span>${fmtS(h.ms)}${h.coins?' · +'+h.coins+' 🪙':''}</span></div>`).join('')
+    `<div><span>Rodada ${h.round} ${h.result==='win'?'🟩 acertou':h.result==='tie'?'📸 empate':'🟥 oponente'}</span><span>${fmtS(h.ms)}${h.coins?' · +'+h.coins+' 🪙':''}</span></div>`).join('')
     || '<div><span>Sem rodadas registradas</span></div>';
   $('btn-rematch').textContent = match.mode==='p2p' ? '↻ Revanche (os dois prontos)' : '↻ Jogar de novo';
   $('modal-summary').classList.remove('hidden');
@@ -1870,6 +1892,15 @@ document.addEventListener('keydown', (e)=>{
 
 /* ---------- Pausa ao trocar de app ---------- */
 document.addEventListener('visibilitychange', ()=>{
+  if (match.mode==='p2p' && p2p.conn && p2p.conn.open){
+    if (document.hidden) p2pSend({type:'away'});
+    else {
+      p2pSend({type:'back'});
+      if (p2p.isHost && p2p.hostClaimAt && !match.decided) hostResolveClaim();
+      if (!p2p.isHost && match.resolving) p2pSend({type:'syncReq'});
+    }
+    return;
+  }
   if (!match.active || match.mode==='p2p' || match.locked) return;
   if (document.hidden && !match.paused){
     match.paused = true; match.pausedAt = performance.now();
@@ -1966,8 +1997,25 @@ const p2p = {
   pingMs:null, bestRtt:null, jitterMs:null, clockOffset:0, pingTimer:null,
   creating:false, joining:false,
   hostClaimAt:0, guestClaimAt:0, guestClaimRound:0, resolveTimer:0,
-  lastReactionSent:0, lastReactionRecv:0
+  lastReactionSent:0, lastReactionRecv:0,
+  samples:[], pingSeq:0, lastSeen:0, oppSynced:false, unstableWarned:false,
+  pendingClaim:null, claimRetryTimer:0, pendingVerdict:null, verdictTimer:0, verdictTries:0,
+  watchdogTimer:null, onGone:null
 };
+const rttRef = () => { const a=p2p.samples.map(x=>x.rtt).sort((x,y)=>x-y);
+  return a.length ? a[Math.floor(a.length/2)] : (p2p.bestRtt || 120); };
+const syncReady = () => p2p.samples.length >= 5;
+const photoUncertainty = () => clamp(0.08*rttRef() + (p2p.jitterMs||0)/6, 10, 45);
+function scheduleClaimRetry(ms){
+  if (p2p.claimRetryTimer) clearTimeout(p2p.claimRetryTimer);
+  p2p.claimRetryTimer = setTimeout(()=>{
+    p2p.claimRetryTimer = 0;
+    if (!p2p.pendingClaim || match.decided || !match.active) return;
+    /* sem ack/veredito: escala p/ canal confiável em vez de ficar travado 6s */
+    p2pSend(p2p.pendingClaim); p2pSendFast(p2p.pendingClaim);
+    scheduleClaimRetry(600);
+  }, ms);
+}
 const ICE_CONFIG = {config:{iceServers:[
   {urls:'stun:stun.l.google.com:19302'},
   {urls:'stun:stun1.l.google.com:19302'},
@@ -2130,7 +2178,31 @@ function sendClaimTriplicate(msg){
   setTimeout(()=>p2pSendFast(msg), 100);
 }
 function sendPing(){
-  p2pSendFast({type:'ping', t:Date.now()});
+  p2pSendFast({type:'ping', t:Date.now(), q:++p2p.pingSeq});
+}
+function schedulePing(){
+  clearTimeout(p2p.pingTimer);
+  const loop = () => {
+    if (!p2p.conn || !p2p.conn.open) return;
+    sendPing();
+    p2p.pingTimer = setTimeout(loop, syncReady() ? 1000 : 250);
+  };
+  p2p.pingTimer = setTimeout(loop, syncReady() ? 1000 : 250);
+}
+function startWatchdog(){
+  clearInterval(p2p.watchdogTimer);
+  p2p.lastSeen = Date.now(); p2p.unstableWarned = false;
+  p2p.watchdogTimer = setInterval(()=>{
+    if (!p2p.conn || !p2p.conn.open) return;
+    const silent = Date.now() - p2p.lastSeen;
+    if (silent > 3500 && !p2p.unstableWarned){
+      p2p.unstableWarned = true;
+      p2pStatus('Conexão instável: sem sinal do oponente há alguns segundos…','err');
+      if (match.active && match.mode==='p2p')
+        showSticker('📶','Conexão instável…','linear-gradient(135deg,#d97706,#e11d48)');
+    }
+    if (silent > 8000 && p2p.onGone) p2p.onGone();  /* caiu sem aviso: não espera o ICE (5–25s) */
+  }, 1000);
 }
 function setupConn(conn){
   const kind = (conn.metadata && conn.metadata.kind) || 'ctl';
@@ -2160,46 +2232,66 @@ function setupConn(conn){
         setupConn(fast);
       }catch(e){}
     }
-    clearInterval(p2p.pingTimer);
-    sendPing();
-    p2p.pingTimer = setInterval(sendPing, 1000);
+    sendPing(); schedulePing(); startWatchdog();
     syncP2PPlayers();
   });
   conn.on('data', onP2PData);
   const onGone = ()=>{
     if (p2p.conn !== conn) return;
-    clearInterval(p2p.pingTimer);
+    clearTimeout(p2p.pingTimer); clearInterval(p2p.watchdogTimer);
     const wasInMatch = match.active && match.mode==='p2p';
     p2p.conn = null; p2p.fastConn = null; p2p.oppReady=false; p2p.meReady=false;
     if (wasInMatch){
       clearTimers(); match.active=false;
       showSticker('⚠️','O oponente saiu da partida','linear-gradient(135deg,#d97706,#e11d48)');
-      later(()=>leaveToLobby(false), 1200);
+      later(()=>{ if (!match.active) leaveToLobby(false); }, 1200);
     }
     p2pStatus('O oponente desconectou. Crie uma sala nova ou entre com outro código.','err');
     syncP2PPlayers();
   };
+  p2p.onGone = onGone;
   conn.on('close', onGone);
   conn.on('error', onGone);
 }
 /* decisão do anfitrião por timestamp do toque corrigido pelo offset de relógio */
 function hostResolveClaim(){
   if (p2p.resolveTimer){ clearTimeout(p2p.resolveTimer); p2p.resolveTimer = 0; }
-  if (!p2p.isHost || match.mode!=='p2p' || match.decided) return;
-  const guestWon = p2p.guestClaimAt && (!p2p.hostClaimAt || p2p.guestClaimAt < p2p.hostClaimAt);
-  const winner = guestWon ? 'guest' : 'host';
+  if (!p2p.isHost || match.mode!=='p2p' || !match.active || match.decided) return;
+  const tie = p2p.guestClaimAt && p2p.hostClaimAt &&
+              Math.abs(p2p.guestClaimAt - p2p.hostClaimAt) <= photoUncertainty();
+  const guestWon = !tie && p2p.guestClaimAt && (!p2p.hostClaimAt || p2p.guestClaimAt < p2p.hostClaimAt);
+  const winner = tie ? 'tie' : guestWon ? 'guest' : 'host';
   const nextAt = Date.now() + 950;
   match.nextStartAtLocal = nextAt;
-  const verdict = {type:'verdict', r:match.roundId, winner, nextAt};
-  p2pSend(verdict); p2pSendFast(verdict);
+  const verdict = {type:'verdict', r:match.roundId, winner, nextAt,
+                   scoreHost: match.scoreMe + (winner==='host'?1:0),
+                   scoreGuest: match.scoreOpp + (winner==='guest'?1:0)};
+  p2p.pendingVerdict = verdict; p2p.verdictTries = 0;
+  sendVerdict();
   match.resolving = false;
   const advanceMs = Math.max(300, nextAt - Date.now());
-  if (guestWon) onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`, advanceMs);
+  if (tie) onRoundTie(advanceMs);
+  else if (guestWon) onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`, advanceMs);
   else onRoundWin('bell', advanceMs);
   p2p.hostClaimAt = 0; p2p.guestClaimAt = 0;
 }
+function sendVerdict(){
+  if (!p2p.pendingVerdict) return;
+  p2pSend(p2p.pendingVerdict); p2pSendFast(p2p.pendingVerdict);
+  if (p2p.verdictTimer) clearTimeout(p2p.verdictTimer);
+  if (++p2p.verdictTries <= 4)
+    p2p.verdictTimer = setTimeout(sendVerdict, 350);  /* até o ack do convidado */
+}
+function sendStateSync(){
+  if (!p2p.isHost) return;
+  p2pSend({type:'state', r:match.roundId, scoreHost:match.scoreMe, scoreGuest:match.scoreOpp,
+           winner: match.decided ? (match.decidedWinner||null) : null,
+           nextAt: match.nextStartAtLocal ? match.nextStartAtLocal + (p2p.clockOffset||0) : null,
+           active: match.active});
+}
 function onP2PData(d){
   if (!d || typeof d!=='object') return;
+  p2p.lastSeen = Date.now(); p2p.unstableWarned = false;
   switch(d.type){
     case 'hello':
       p2p.oppProfile = d.profile || null;
@@ -2207,8 +2299,49 @@ function onP2PData(d){
       syncP2PPlayers();
       break;
     case 'ready':
-      p2p.oppReady = !!d.ready; syncP2PPlayers();
-      maybeAutoRematch();
+      p2p.oppReady = !!d.ready; p2p.oppSynced = !!d.synced;
+      syncP2PPlayers(); maybeAutoRematch();
+      break;
+    case 'hostTap': {
+      const roundId = d.r ?? d.roundId;
+      if (!p2p.isHost && match.mode==='p2p' && roundId===match.roundId && !match.decided)
+        showSticker('🔔',`${p2p.oppName||'Oponente'} bateu! Conferindo…`,'linear-gradient(135deg,#0284c7,#6366f1)');
+      break;
+    }
+    case 'ackClaim':
+      if (p2p.claimRetryTimer){ clearTimeout(p2p.claimRetryTimer); p2p.claimRetryTimer=0; }
+      break;
+    case 'ackVerdict':
+      if (p2p.pendingVerdict && d.r === p2p.pendingVerdict.r){
+        p2p.pendingVerdict = null;
+        if (p2p.verdictTimer){ clearTimeout(p2p.verdictTimer); p2p.verdictTimer=0; }
+      }
+      break;
+    case 'syncReq': sendStateSync(); break;
+    case 'state': {
+      if (p2p.isHost || match.mode!=='p2p') break;
+      if (d.r > match.round && d.active){
+        match.scoreMe = d.scoreGuest; match.scoreOpp = d.scoreHost;
+        const nextAtLocal = d.nextAt ? d.nextAt - (p2p.clockOffset||0) : null;
+        startRound(d.r, nextAtLocal);
+      } else if (d.r === match.round && d.winner && !match.decided){
+        match.resolving = false; p2p.pendingClaim = null;
+        if (p2p.claimRetryTimer){ clearTimeout(p2p.claimRetryTimer); p2p.claimRetryTimer=0; }
+        const nextAtLocal = d.nextAt ? d.nextAt - (p2p.clockOffset||0) : null;
+        match.nextStartAtLocal = nextAtLocal;
+        const advanceMs = nextAtLocal ? clamp(nextAtLocal - Date.now(), 0, 1800) : 600;
+        if (d.winner==='tie') onRoundTie(advanceMs);
+        else if (d.winner==='guest') onRoundWin('bell', advanceMs);
+        else onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`, advanceMs);
+      }
+      break;
+    }
+    case 'away':
+      showSticker('📱',`${p2p.oppName||'O oponente'} trocou de aplicativo`,'linear-gradient(135deg,#d97706,#e11d48)');
+      break;
+    case 'back':
+      showSticker('👋',`${p2p.oppName||'O oponente'} voltou`,'linear-gradient(135deg,#0284c7,#6366f1)');
+      sendStateSync();
       break;
     case 'start':
       if (!p2p.isHost && d.cfg){
@@ -2222,7 +2355,7 @@ function onP2PData(d){
       if (!p2p.isHost || match.mode!=='p2p' || match.decided) break;
       const roundId = d.r ?? d.roundId;
       if (roundId !== match.roundId) break;  /* rodada antiga: ignora */
-      if (p2p.guestClaimRound === roundId && p2p.guestClaimAt) break;  /* duplicado do triplo envio */
+      if (p2p.guestClaimRound === roundId && p2p.guestClaimAt){ p2pSendFast({type:'ackClaim', r:roundId}); break; }
       const valid = (d.s ?? d.stencil)===match.target.stencil &&
                     (d.x ?? d.col)===match.target.col &&
                     (d.y ?? d.row)===match.target.row &&
@@ -2235,19 +2368,27 @@ function onP2PData(d){
          não pode ser anterior à chegada menos o trânsito plausível */
       const arrival = Date.now();
       let tapAt = (d.at || arrival) - (p2p.clockOffset || 0);
-      const maxTransit = ((p2p.bestRtt || 120)/2) + clamp(p2p.jitterMs ?? 10, 10, 60);
+      const maxTransit = clamp(rttRef()/2 + (p2p.jitterMs||0) + 25, 60, 700);
       tapAt = clamp(tapAt, arrival - maxTransit, arrival);
       p2p.guestClaimAt = tapAt;
       p2p.guestClaimRound = roundId;
-      /* se eu ainda não bati, o toque dele foi antes do meu próximo toque:
-         decide já, sem esperar. Se eu já bati, compara os timestamps. */
-      hostResolveClaim();
+      p2pSendFast({type:'ackClaim', r:roundId});
+      if (p2p.hostClaimAt) hostResolveClaim();
+      else {
+        /* espera só a incerteza do foto-finish: se eu bater dentro dela, é empate */
+        const wait = clamp(tapAt + photoUncertainty() - arrival, 0, 120);
+        if (p2p.resolveTimer) clearTimeout(p2p.resolveTimer);
+        p2p.resolveTimer = setTimeout(()=>hostResolveClaim(), wait);
+      }
       break;
     }
     case 'verdict': {
       const roundId = d.r ?? d.roundId;
-      if (p2p.isHost || match.mode!=='p2p' || roundId!==match.roundId || match.decided) break;
-      match.resolving = false;
+      if (p2p.isHost || match.mode!=='p2p') break;
+      p2pSendFast({type:'ackVerdict', r:roundId});
+      if (roundId!==match.roundId || match.decided) break;
+      match.resolving = false; p2p.pendingClaim = null;
+      if (p2p.claimRetryTimer){ clearTimeout(p2p.claimRetryTimer); p2p.claimRetryTimer=0; }
       if (d.winner==='invalid'){
         match.locked=false;
         showSticker('❄️','O anfitrião não validou','linear-gradient(135deg,#d97706,#e11d48)');
@@ -2255,8 +2396,9 @@ function onP2PData(d){
       }
       const nextAtLocal = d.nextAt ? d.nextAt - (p2p.clockOffset || 0) : null;
       match.nextStartAtLocal = nextAtLocal;
-      const advanceMs = nextAtLocal ? clamp(nextAtLocal - Date.now(), 300, 1800) : null;
-      if (d.winner==='guest') onRoundWin('bell', advanceMs);
+      const advanceMs = nextAtLocal ? clamp(nextAtLocal - Date.now(), 0, 1800) : null;
+      if (d.winner==='tie') onRoundTie(advanceMs);
+      else if (d.winner==='guest') onRoundWin('bell', advanceMs);
       else if (d.winner==='host') onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`, advanceMs);
       break;
     }
@@ -2270,7 +2412,7 @@ function onP2PData(d){
     }
     case 'leave':
       showSticker('👋',`${p2p.oppName||'O oponente'} saiu da sala`,'linear-gradient(135deg,#475569,#334155)');
-      if (match.active && match.mode==='p2p'){ clearTimers(); match.active=false; later(()=>leaveToLobby(false),1100); }
+      if (match.active && match.mode==='p2p'){ clearTimers(); match.active=false; later(()=>{ if (!match.active) leaveToLobby(false); },1100); }
       p2p.conn=null; p2p.fastConn=null; p2p.oppReady=false; p2p.meReady=false;
       p2pStatus('O oponente saiu. Crie uma sala nova ou entre com outro código.');
       syncP2PPlayers();
@@ -2283,17 +2425,25 @@ function onP2PData(d){
     case 'pong': {
       const now = Date.now();
       const rtt = Math.max(1, (now - d.t) - ((d.st||d.rt||now) - (d.rt||now)));
-      /* offset = relógio do outro - meu relógio (amostra de menor RTT manda) */
+      if (rtt > 2500) break;  /* pong velho (retransmissão): não polui o estimador */
       const offset = (((d.rt||now) - d.t) + ((d.st||now) - now)) / 2;
+      const ref = rttRef();
+      if (p2p.samples.length >= 5 && rtt > ref*3 + 400) break;  /* outlier */
       if (p2p.pingMs !== null)
         p2p.jitterMs = p2p.jitterMs === null ? Math.abs(rtt - p2p.pingMs)
           : Math.round(p2p.jitterMs*0.7 + Math.abs(rtt - p2p.pingMs)*0.3);
-      p2p.pingMs = rtt;
-      if (!p2p.bestRtt || rtt <= p2p.bestRtt + 15){
-        if (!p2p.bestRtt || rtt < p2p.bestRtt) p2p.bestRtt = rtt;
-        p2p.clockOffset = offset;
-      }
+      const wasSynced = syncReady();
+      p2p.samples.push({rtt, offset});
+      if (p2p.samples.length > 14) p2p.samples.shift();  /* janela recente: bestRtt envelhece */
+      const sorted = [...p2p.samples].sort((a,b)=>a.rtt-b.rtt);
+      p2p.bestRtt = sorted[0].rtt;
+      const low = sorted.slice(0, Math.max(1, Math.ceil(sorted.length/4)));
+      p2p.clockOffset = low.reduce((a,x)=>a+x.offset,0) / low.length;
+      p2p.pingMs = Math.round(rttRef());
+      if (!wasSynced && syncReady() && p2p.meReady)
+        p2pSend({type:'ready', ready:true, synced:true});
       updateNetHud();
+      if (!wasSynced && syncReady()) syncLobby();  /* só quando a trava de sincronização abre */
       break;
     }
   }
@@ -2308,15 +2458,18 @@ function updateNetHud(){
 }
 function maybeAutoRematch(){
   /* revanche: os dois prontos na tela de resumo -> anfitrião reinicia */
-  if (p2p.isHost && p2p.meReady && p2p.oppReady && !$('modal-summary').classList.contains('hidden')){
+  if (p2p.isHost && p2p.meReady && p2p.oppReady && syncReady() && p2p.oppSynced && !$('modal-summary').classList.contains('hidden')){
     p2p.meReady=false; p2p.oppReady=false;
     startMatch('p2p');
   }
 }
 function p2pLeave(notify){
   if (notify) p2pSend({type:'leave'});
-  clearInterval(p2p.pingTimer);
+  clearTimeout(p2p.pingTimer); clearInterval(p2p.watchdogTimer);
   if (p2p.resolveTimer){ clearTimeout(p2p.resolveTimer); p2p.resolveTimer=0; }
+  if (p2p.claimRetryTimer){ clearTimeout(p2p.claimRetryTimer); p2p.claimRetryTimer=0; }
+  if (p2p.verdictTimer){ clearTimeout(p2p.verdictTimer); p2p.verdictTimer=0; }
+  p2p.pendingClaim=null; p2p.pendingVerdict=null; p2p.samples=[]; p2p.oppSynced=false;
   try{ p2p.fastConn && p2p.fastConn.close(); }catch(e){}
   try{ p2p.conn && p2p.conn.close(); }catch(e){}
   try{ p2p.peer && p2p.peer.destroy(); }catch(e){}
@@ -2381,11 +2534,11 @@ function bindUI(){
       if (!p2p.conn || !p2p.conn.open) return;
       if (!p2p.meReady){
         p2p.meReady = true;
-        p2pSend({type:'ready', ready:true});
+        p2pSend({type:'ready', ready:true, synced:syncReady()});
         syncP2PPlayers();
         return;
       }
-      if (p2p.isHost && p2p.oppReady){
+      if (p2p.isHost && p2p.oppReady && syncReady() && p2p.oppSynced){
         p2p.meReady=false; p2p.oppReady=false;
         startMatch('p2p');
       }
@@ -2474,7 +2627,7 @@ function bindUI(){
         return;
       }
       p2p.meReady = true;
-      p2pSend({type:'ready', ready:true});
+      p2pSend({type:'ready', ready:true, synced:syncReady()});
       $('btn-rematch').textContent = p2p.oppReady ? '↻ Revanche' : 'Aguardando o oponente aceitar…';
       maybeAutoRematch();
       return;
