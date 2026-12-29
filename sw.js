@@ -1,7 +1,7 @@
 /* ESTILO RUSH: Duel — cache do shell.
    HTML sempre network-first (versão nova chega na hora; cache é só
    para abrir offline). Subir a versão do cache a cada entrega. */
-const CACHE = 'estilo-rush-v2.3';
+const CACHE = 'estilo-rush-v2.4';
 const SHELL = ['./', './index.html', './estilo-rush-simulador.html'];
 
 self.addEventListener('install', (e) => {
