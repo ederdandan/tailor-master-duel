@@ -1,0 +1,117 @@
+{
+  "lobby_first": {
+    "startBottom": 723,
+    "vh": 844,
+    "modes": [
+      "bot",
+      "livre",
+      "solo",
+      "p2p",
+      "daily"
+    ],
+    "hasLevelCard": false,
+    "hasShopBtn": false,
+    "summary": "🤖 Bot: Médio · Tesoura Ágil ✂️ 10–14s",
+    "version": "ESTILO RUSH: Duel · Simulador v2.4"
+  },
+  "settings_sections": [
+    "Partida",
+    "Progressão e estatísticas",
+    "Loja",
+    "Aparência e acessibilidade",
+    "Perfil e sobre"
+  ],
+  "difficulty_open": "true",
+  "difficulty_applied": "easy",
+  "light_theme": "light",
+  "font": "g",
+  "stats_rows": [
+    "Dificuldade do bot · Fácil · Ponto Solto · ›",
+    "Meta de pontos (bot e P2P) · 3 pts · ›",
+    "Moldes ativos · 7 de 7 · ›",
+    "Coleção de tecido · Clássico · ›",
+    "Placa do molde · Translúcida · ›",
+    "Guia de grade · Ligada · ›",
+    "Nível 1 · Aprendiz · 1 acerto",
+    "Para subir de nível · faltam 7 acertos · nível 2",
+    "Sequência de acertos · 0 (melhor: 0)",
+    "Rodada mais rápida · --",
+    "Vs. Bot · 0V × 0D",
+    "Sala P2P · 0V × 0D",
+    "Contrarrelógio (recorde) · --",
+    "Desafio do dia (melhor) · --",
+    "Agilidade livre (recorde) · --",
+    "Loja do ateliê · 🪙 60 · ›",
+    "Tema do aplicativo · Escuro · ›",
+    "Tamanho da fonte · Média · ›",
+    "Som e efeitos · Ligado · ›",
+    "Vibração · Ligada · ›",
+    "Meu perfil · Convidado · ›",
+    "Como jogar · tutorial · ›"
+  ],
+  "shop_open": true,
+  "summary_after_diff": "🤖 Bot: Fácil · Ponto Solto 🐢 15–20s",
+  "livre_summary": "🧘 Sem relógio · acerte no seu ritmo, a gente mede",
+  "livre_start_text": "COMEÇAR SEM RELÓGIO →",
+  "livre_hud": {
+    "cap": "acertos × erros",
+    "opp": "🧘 Sem relógio nem oponente — erro não congela, só conta na precisão",
+    "pill": true,
+    "endBtn": true
+  },
+  "livre_wrong": {
+    "errors": 1,
+    "frozen": false,
+    "acc": "0%",
+    "scoreOpp": "1"
+  },
+  "livre_after6": {
+    "times": 6,
+    "avg": "0,5s",
+    "acc": "86%",
+    "round": 7
+  },
+  "livre_confirm": "Você fez 6 rodadas até aqui. Encerrar mostra o resumo com média, precisão e sequência.",
+  "livre_summary_screen": {
+    "title": "Nova melhor média!",
+    "sub": "6 rodadas sem relógio · recorde de média (5+ rodadas)",
+    "grid": "Média por rodada · 0,5s · Mediana · 0,3s · Melhor rodada · 0,3s · Precisão · 86% · Maior sequência · 6 · Moedas ganhas · +160",
+    "rematch": "↻ Nova sessão",
+    "saved": {
+      "bestAvgMs": 501,
+      "bestRoundMs": 324,
+      "sessions": 1,
+      "rounds": 6
+    }
+  },
+  "livre_lobby_summary": "🧘 Sem relógio · sua melhor média: 0,5s por rodada",
+  "bot_summary": "Vitória!",
+  "solo_summary": "Novo recorde!",
+  "daily_summary": "Desafio do dia feito!",
+  "tutorial_step": "Passo 4 de 4",
+  "tutorial_done_back_lobby": true,
+  "p2p": {
+    "panel": true,
+    "startDisabled": true,
+    "status": "Crie uma sala ou entre com o código de 4 caracteres de um amigo.",
+    "turn": {
+      "cached": false,
+      "expiresAt": null,
+      "forceRelay": false,
+      "route": null
+    }
+  },
+  "page_errors": [],
+  "lobby_320": {
+    "startBottom": 740,
+    "vh": 568,
+    "overflowX": false,
+    "descs": [
+      "Duelo contra o relógio do bot",
+      "Sem relógio, só seu tempo",
+      "10 rodadas, menor tempo total",
+      "Amigo por código de 4 caracteres",
+      "5 rodadas iguais para todos hoje"
+    ]
+  }
+}
