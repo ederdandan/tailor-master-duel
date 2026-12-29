@@ -1,0 +1,2232 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-app-theme="dark" data-font="m">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0f172a">
+<meta name="description" content="ESTILO RUSH: Duel — duelo de agilidade visual com moldes de roupa, bot, sala P2P, contrarrelógio e desafio do dia.">
+<title>ESTILO RUSH: Duel — Simulador v2.0</title>
+<style>
+:root{
+  --bg:#0f172a; --bg2:#111c33; --card:rgba(30,41,59,.94); --card2:#1e293b; --border:#3b4c68;
+  --text:#f8fafc; --muted:#a9b8cf; --orange:#f97316; --amber:#fbbf24; --sky:#38bdf8;
+  --green:#34d399; --rose:#fb7185; --indigo:#6366f1; --shadow:0 6px 0 rgba(2,6,23,.6),0 14px 30px rgba(0,0,0,.35);
+  --fs:16px; --radius:18px;
+}
+html[data-app-theme="light"]{
+  --bg:#f3ead9; --bg2:#efe3cb; --card:rgba(255,252,244,.96); --card2:#fffaf0; --border:#d8c49a;
+  --text:#2b2118; --muted:#6f5f4c; --shadow:0 6px 0 rgba(120,85,30,.25),0 14px 30px rgba(120,85,30,.18);
+}
+html[data-font="p"]{--fs:14.5px} html[data-font="g"]{--fs:18px}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;width:100%;height:100dvh;overflow:hidden}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:var(--fs);color:var(--text);
+  background:
+    radial-gradient(circle at 16% 6%,rgba(249,115,22,.16),transparent 42%),
+    radial-gradient(circle at 84% 94%,rgba(56,189,248,.13),transparent 44%),
+    linear-gradient(rgba(148,163,184,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(148,163,184,.07) 1px,transparent 1px),
+    var(--bg);
+  background-size:100% 100%,100% 100%,26px 26px,26px 26px,100% 100%;
+  user-select:none;-webkit-user-select:none;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer;padding:0}
+button:focus-visible,input:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input{font:inherit}
+.hidden{display:none!important}
+.display{font-weight:800;letter-spacing:.01em}
+.card{background:var(--card);border:2px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow)}
+.btn{border:2px solid rgba(255,255,255,.16);box-shadow:0 4px 0 rgba(2,6,23,.55);border-radius:14px;font-weight:800;transition:transform .08s,box-shadow .08s,filter .15s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(2,6,23,.55)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(90deg,var(--orange),#f59e0b);color:#1c1005}
+.btn-sky{background:var(--sky);color:#082f49}
+.btn-soft{background:var(--card2);border-color:var(--border);color:var(--text)}
+.btn-danger{background:#e11d48;color:#fff}
+.pill{display:inline-flex;align-items:center;gap:.35em;padding:.3em .7em;border-radius:999px;background:var(--card2);border:1.5px solid var(--border);font-size:.82em;font-weight:700}
+.coin{color:var(--amber)}
+/* ---------- Lobby ---------- */
+#screen-lobby{height:100%;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px 28px}
+.lobby-wrap{max-width:680px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.lobby-head{display:flex;align-items:center;gap:10px;padding:10px 12px}
+.avatar{width:48px;height:48px;border-radius:14px;background:#0b1220;border:3px solid var(--orange);display:flex;align-items:center;justify-content:center;font-size:26px;overflow:hidden;flex-shrink:0}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar.frame-ouro{border-color:#facc15;box-shadow:0 0 0 2px #854d0e,0 0 14px rgba(250,204,21,.55)}
+.avatar.frame-azul{border-color:#38bdf8;box-shadow:0 0 0 2px #075985,0 0 14px rgba(56,189,248,.5)}
+.avatar.frame-rosa{border-color:#f472b6;box-shadow:0 0 0 2px #9d174d,0 0 14px rgba(244,114,182,.5)}
+.avatar.frame-verde{border-color:#34d399;box-shadow:0 0 0 2px #065f46,0 0 14px rgba(52,211,153,.5)}
+.head-name{font-weight:800;font-size:1.05em;line-height:1.15}
+.head-sub{color:var(--orange);font-weight:800;font-size:.78em;letter-spacing:.04em}
+.head-spacer{flex:1}
+.icon-btn{width:42px;height:42px;border-radius:12px;background:var(--card2);border:1.5px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0}
+.hero{position:relative;overflow:hidden;padding:14px;display:flex;gap:14px;align-items:center}
+.hero-board{width:108px;height:108px;flex-shrink:0;border-radius:14px;border:5px solid var(--orange);overflow:hidden;position:relative;background:#0b1220;box-shadow:0 5px 0 #c2410c}
+.hero-board svg{width:100%;height:100%;display:block}
+.hero-stencil{position:absolute;width:40%;height:40%;left:30%;top:30%;animation:heroFloat 3.2s ease-in-out infinite;filter:drop-shadow(0 6px 8px rgba(0,0,0,.5))}
+@keyframes heroFloat{0%,100%{transform:translate(-18%,-14%) rotate(0deg)}50%{transform:translate(18%,16%) rotate(90deg)}}
+.hero h1{margin:0 0 4px;font-size:1.32em;line-height:1.1}
+.hero p{margin:0;color:var(--muted);font-size:.92em;line-height:1.35}
+.guest-banner{display:flex;gap:10px;align-items:center;padding:12px 14px;border-color:var(--amber)}
+.guest-banner p{margin:0;flex:1;font-size:.92em}
+.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode-card{padding:14px 10px;border-radius:var(--radius);border:2px solid var(--border);background:var(--card);text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow)}
+.mode-card .mode-ico{font-size:30px;line-height:1}
+.mode-card .mode-name{font-weight:800;font-size:1.02em}
+.mode-card .mode-desc{color:var(--muted);font-size:.8em;line-height:1.25}
+.mode-card[aria-pressed="true"]{border-color:var(--orange);background:linear-gradient(180deg,rgba(249,115,22,.28),rgba(249,115,22,.12))}
+.mode-extra{padding:12px 14px}
+.mode-extra .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg button{padding:8px 14px;border-radius:10px;border:1.5px solid var(--border);background:var(--card2);font-weight:700;font-size:.9em}
+.seg button[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#1c1005}
+#btn-start{width:100%;padding:18px;border-radius:18px;font-size:1.3em}
+.lobby-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.lobby-actions .btn{padding:13px 6px;font-size:.95em}
+.level-card{padding:12px 14px}
+.level-bar{height:10px;border-radius:99px;background:rgba(148,163,184,.25);overflow:hidden;margin-top:8px}
+.level-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--sky));border-radius:99px;transition:width .4s}
+.stats-row{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.85em;font-weight:600;text-align:center}
+.version-line{text-align:center;color:var(--muted);font-size:.8em}
+.p2p-status{padding:10px 12px;border-radius:12px;background:var(--card2);border:1.5px solid var(--border);font-size:.92em;font-weight:600;text-align:center}
+.p2p-status.err{border-color:var(--rose);color:var(--rose)}
+.p2p-status.ok{border-color:var(--green)}
+.room-code{font-size:2em;font-weight:900;letter-spacing:.3em;color:var(--amber);text-align:center}
+.code-input{flex:1;min-width:110px;padding:12px;border-radius:12px;background:var(--card2);border:2px solid var(--border);color:var(--text);font-weight:800;font-size:1.15em;letter-spacing:.35em;text-align:center;text-transform:uppercase}
+.opp-card{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;background:var(--card2);border:1.5px solid var(--border)}
+.ready-tag{margin-left:auto;font-size:.8em;font-weight:800;padding:4px 10px;border-radius:99px;background:rgba(148,163,184,.2);color:var(--muted)}
+.ready-tag.on{background:rgba(52,211,153,.2);color:var(--green)}
+/* ---------- Game ---------- */
+#screen-game{height:100%;display:flex;flex-direction:column;max-width:1100px;margin:0 auto;width:100%}
+.game-head{display:flex;align-items:center;gap:8px;padding:8px 10px 4px}
+.score-box{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--border);font-weight:800;font-size:.92em;min-width:0}
+.score-box .nm{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.score-me{color:var(--green)} .score-opp{color:var(--rose)}
+.round-pill{margin:0 auto;white-space:nowrap}
+#btn-hint{white-space:nowrap}
+.game-head .pill{white-space:nowrap}
+.opp-bar-wrap{padding:2px 12px 0}
+.opp-bar-label{display:flex;justify-content:space-between;font-size:.78em;font-weight:700;color:var(--muted);margin-bottom:3px}
+.opp-bar{height:9px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden}
+#opp-bar-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--sky),var(--orange),var(--rose));border-radius:99px}
+.game-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 10px}
+.target-row{display:flex;align-items:center;gap:14px}
+.target-col{display:flex;flex-direction:column;align-items:center;gap:2px}
+.target-label{font-size:.72em;font-weight:900;letter-spacing:.14em;color:var(--orange);text-transform:uppercase}
+#target-card-box{width:clamp(104px,26vw,138px);height:clamp(104px,26vw,138px);border-radius:18px;background:#fff8e7;padding:6px;border:3px solid #fcd34d;box-shadow:0 6px 0 rgba(180,83,9,.55)}
+#target-card-box svg{width:100%;height:100%;display:block}
+#target-garment-label{font-weight:800;font-size:.92em}
+.round-info{display:flex;flex-direction:column;gap:6px;align-items:flex-start}
+.board-wrap{width:min(94vw,54dvh,520px);aspect-ratio:1}
+#screen-game.with-tutorial .board-wrap{width:min(94vw,40dvh,520px)}
+#screen-game.with-tutorial #target-card-box{width:clamp(88px,22vw,110px);height:clamp(88px,22vw,110px)}
+.board-frame{width:100%;height:100%;background:var(--orange);padding:8px;border-radius:20px;border:2px solid #fdba74;box-shadow:0 8px 0 #c2410c,0 18px 38px rgba(0,0,0,.5)}
+#board-stage{position:relative;width:100%;height:100%;border-radius:12px;overflow:hidden;background:#0b1220;touch-action:none;cursor:pointer}
+#board-svg{width:100%;height:100%;display:block}
+#hint-overlay{position:absolute;width:33.3333%;height:33.3333%;border:4px solid var(--amber);border-radius:12px;box-shadow:0 0 24px rgba(251,191,36,.95);pointer-events:none;z-index:10;animation:hintPulse .8s ease-in-out infinite}
+#hint-region{position:absolute;width:50%;height:50%;border:4px dashed var(--sky);border-radius:12px;pointer-events:none;z-index:9}
+@keyframes hintPulse{0%,100%{opacity:.45}50%{opacity:1}}
+#active-stencil-wrapper{position:absolute;top:0;left:0;width:33.3333%;height:33.3333%;cursor:grab;touch-action:none;z-index:20;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));transition:transform .13s cubic-bezier(.22,1,.36,1)}
+#active-stencil-wrapper.dragging{cursor:grabbing;transition:none;z-index:30}
+#active-stencil-wrapper.frozen{filter:grayscale(.7) drop-shadow(0 8px 12px rgba(0,0,0,.5))}
+#active-stencil-inner{width:100%;height:100%;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+#active-stencil-svg{width:100%;height:100%;display:block}
+.garment-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 2px;justify-content:flex-start;scrollbar-width:none}
+.garment-strip::-webkit-scrollbar{display:none}
+.garment-btn{flex:0 0 auto;width:54px;height:54px;border-radius:14px;background:var(--card);border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
+.garment-btn svg{width:30px;height:30px}
+.garment-btn span{font-size:.6em;font-weight:800;line-height:1;color:var(--muted)}
+.garment-btn[aria-pressed="true"]{border-color:var(--amber);background:rgba(251,191,36,.18)}
+.garment-btn[aria-pressed="true"] span{color:var(--text)}
+.garment-btn.hint-glow{box-shadow:0 0 0 3px var(--amber),0 0 18px rgba(251,191,36,.8)}
+.game-foot{position:relative;display:flex;align-items:center;justify-content:space-between;padding:6px 14px calc(10px + env(safe-area-inset-bottom));min-height:92px}
+.foot-side{display:flex;align-items:center;gap:8px;width:118px}
+.foot-side.right{justify-content:flex-end}
+#btn-rotate{padding:14px 16px;font-size:1em;background:var(--indigo);color:#fff}
+#btn-bell{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:78px;height:78px;border-radius:999px;
+  background:radial-gradient(circle at 35% 28%,#fff 0%,#e2e8f0 55%,#cbd5e1 100%);border:4px solid #0284c7;
+  box-shadow:0 7px 0 #075985,0 12px 22px rgba(0,0,0,.55),inset 0 3px 6px rgba(255,255,255,.9);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0}
+#btn-bell::before{content:'';width:26px;height:26px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#7dd3fc 0%,#0284c7 68%,#0369a1 100%);box-shadow:0 2px 5px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.75)}
+#btn-bell:active,#btn-bell.pressed{transform:translate(-50%,calc(-50% + 5px));box-shadow:0 2px 0 #075985,0 5px 12px rgba(0,0,0,.5)}
+#btn-bell.frozen{filter:grayscale(.8);cursor:not-allowed}
+#bell-freeze{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:900;font-size:1.5em;color:#e11d48;pointer-events:none;text-shadow:0 1px 0 #fff}
+@keyframes shake{0%,100%{margin-left:0}20%{margin-left:-7px}40%{margin-left:7px}60%{margin-left:-5px}80%{margin-left:5px}}
+.animate-shake{animation:shake .36s ease}
+.reaction-wrap{position:relative}
+#reaction-popover{position:absolute;bottom:56px;right:0;display:flex;gap:4px;padding:6px;border-radius:16px;background:var(--card);border:2px solid var(--border);box-shadow:var(--shadow);z-index:40}
+#reaction-popover button{width:42px;height:42px;border-radius:12px;font-size:20px}
+#reaction-popover button:hover{background:rgba(148,163,184,.18)}
+#tutorial-card{margin:0 12px 6px;padding:12px 14px;border-color:var(--sky);display:flex;gap:10px;align-items:center}
+#tutorial-card p{margin:0;flex:1;font-size:.95em;line-height:1.35}
+.tut-step{font-weight:900;color:var(--sky);white-space:nowrap}
+.highlight-ring{box-shadow:0 0 0 3px var(--sky),0 0 20px rgba(56,189,248,.85)!important}
+/* paisagem e PC: layout próprio */
+@media (min-width:760px){
+  .game-main{flex-direction:row;gap:26px}
+  .target-row{flex-direction:column;gap:10px}
+  #target-card-box{width:190px;height:190px}
+  .board-wrap{width:min(58vw,66dvh,560px)}
+  .round-info{align-items:center}
+  .garment-strip{justify-content:center}
+}
+@media (max-height:640px) and (orientation:portrait){
+  .board-wrap{width:min(94vw,41dvh,520px)}
+  #target-card-box{width:86px;height:86px}
+  .target-label{display:none}
+  .garment-btn{width:46px;height:46px}
+  .game-foot{min-height:78px;padding-top:2px}
+  #btn-bell{width:66px;height:66px}
+  .opp-bar-label{font-size:.72em}
+  .game-head{padding-top:5px}
+}
+@media (max-height:560px) and (orientation:landscape){
+  .game-main{flex-direction:row;gap:14px;padding-top:0;padding-bottom:0}
+  .target-row{flex-direction:column;gap:4px}
+  #target-card-box{width:96px;height:96px}
+  .board-wrap{width:min(44vw,50dvh,420px)}
+  .game-foot{min-height:66px;padding-top:0;padding-bottom:6px}
+  #btn-bell{width:58px;height:58px}
+  .garment-btn{width:42px;height:42px}
+  .garment-btn svg{width:24px;height:24px}
+  .garment-strip{padding-top:3px}
+  .opp-bar-label{display:none}
+  .game-head{padding-top:4px;padding-bottom:2px}
+  .hero-board{width:96px;height:96px}
+}
+@media (max-width:520px){
+  #game-coins-pill{display:none}
+  .score-box{gap:5px;padding:7px 9px;font-size:.86em}
+  .score-box .nm{max-width:66px}
+  .round-pill{font-size:.8em;padding:.3em .55em}
+  #btn-hint{padding:7px 9px!important}
+}
+@media (max-width:360px){
+  .foot-side{width:96px}
+  #btn-rotate{padding:12px 10px}
+  .score-box .nm{max-width:56px}
+  .lobby-actions .btn{font-size:.85em}
+}
+/* ---------- Modais / folhas ---------- */
+.modal{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0}
+@media (min-width:640px){.modal{align-items:center;padding:18px}}
+.sheet{background:var(--card);border:2px solid var(--border);border-radius:22px 22px 0 0;box-shadow:var(--shadow);width:100%;max-width:560px;max-height:92dvh;overflow-y:auto;padding:18px}
+@media (min-width:640px){.sheet{border-radius:22px}}
+.sheet-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.sheet-head h2{margin:0;font-size:1.25em;flex:1}
+.set-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 6px;border-bottom:1.5px solid var(--border)}
+.set-row .set-name{flex:1;font-weight:700}
+.set-row .set-val{color:var(--muted);font-weight:700;font-size:.92em;text-align:right}
+.set-panel{padding:12px 6px;border-bottom:1.5px solid var(--border)}
+.toggle-grid{display:flex;flex-wrap:wrap;gap:7px}
+.toggle-grid button{padding:9px 13px;border-radius:11px;border:1.5px solid var(--border);background:var(--card2);font-weight:700;font-size:.9em;display:inline-flex;gap:6px;align-items:center}
+.toggle-grid button svg{width:20px;height:20px}
+.toggle-grid button[aria-pressed="true"]{background:rgba(251,191,36,.22);border-color:var(--amber)}
+.shop-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.shop-item{padding:12px;border-radius:16px;border:2px solid var(--border);background:var(--card2);text-align:left;display:flex;flex-direction:column;gap:6px}
+.shop-item[aria-pressed="true"]{border-color:var(--green)}
+.shop-swatches{display:flex;height:26px;border-radius:8px;overflow:hidden}
+.shop-swatches i{flex:1}
+.shop-item .price{font-weight:900;color:var(--amber)}
+.shop-item .owned{font-weight:800;color:var(--green)}
+.frame-demo{width:52px;height:52px;border-radius:14px;background:#0b1220;display:flex;align-items:center;justify-content:center;font-size:28px;border:3px solid var(--border)}
+.text-input{width:100%;padding:13px;border-radius:12px;background:var(--card2);border:2px solid var(--border);color:var(--text);font-weight:600}
+.avatar-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}
+.avatar-grid button{height:46px;border-radius:12px;background:var(--card2);border:1.5px solid var(--border);font-size:22px}
+.avatar-grid button[aria-pressed="true"]{border-color:var(--orange);background:rgba(249,115,22,.2)}
+.summary-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.summary-cell{background:var(--card2);border:1.5px solid var(--border);border-radius:16px;padding:12px;text-align:center}
+.summary-cell .v{font-size:1.5em;font-weight:900}
+.summary-cell .k{color:var(--muted);font-size:.82em;font-weight:700}
+.history-list{display:flex;flex-direction:column;gap:5px;margin:10px 0;max-height:180px;overflow-y:auto}
+.history-list div{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;border-radius:10px;background:var(--card2);font-size:.9em;font-weight:600}
+.stack{display:flex;flex-direction:column;gap:9px}
+.stack .btn{padding:14px;font-size:1.02em}
+.howto-steps{display:flex;flex-direction:column;gap:12px;margin:12px 0}
+.howto-steps div{display:flex;gap:12px;align-items:flex-start}
+.howto-num{flex-shrink:0;width:32px;height:32px;border-radius:99px;background:var(--orange);color:#1c1005;font-weight:900;display:flex;align-items:center;justify-content:center}
+.howto-steps p{margin:4px 0 0;line-height:1.4}
+/* sticker + confete */
+#confetti-canvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:90}
+#sticker-toast{position:fixed;top:44%;left:50%;transform:translate(-50%,-50%);z-index:95;pointer-events:none;display:flex;flex-direction:column;align-items:center;padding:16px 26px;border-radius:24px;border:4px solid #fff;box-shadow:0 18px 40px rgba(0,0,0,.5);color:#fff;text-align:center;max-width:92vw}
+#sticker-emoji{font-size:46px;line-height:1}
+#sticker-text{font-weight:900;font-size:1.35em;margin-top:4px}
+@keyframes stickerPop{0%{transform:translate(-50%,-40%) scale(.4) rotate(-10deg);opacity:0}45%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg);opacity:1}100%{transform:translate(-50%,-58%) scale(1);opacity:0}}
+.sticker-pop{animation:stickerPop 1.45s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes cardPop{0%{transform:scale(.86) rotate(-3deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.card-pop{animation:cardPop .24s cubic-bezier(.22,1,.36,1)}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001s!important;animation-iteration-count:1!important;transition-duration:.001s!important}
+  .hero-stencil{animation:none}
+}
+</style>
+</head>
+<body>
+<canvas id="confetti-canvas" aria-hidden="true"></canvas>
+<div id="sticker-toast" class="hidden" role="status" aria-live="polite">
+  <div id="sticker-emoji">🎉</div><div id="sticker-text">CRAVOU!</div>
+</div>
+
+<!-- ================= LOBBY ================= -->
+<div id="screen-lobby">
+  <div class="lobby-wrap">
+    <header class="card lobby-head">
+      <button id="btn-edit-profile" style="display:flex;align-items:center;gap:10px;text-align:left" aria-label="Editar perfil">
+        <span id="lobby-avatar" class="avatar">🧵</span>
+        <span>
+          <span class="head-name" id="lobby-name">Convidado</span>
+          <span class="pill" style="font-size:.7em;padding:.1em .6em">Editar</span><br>
+          <span class="head-sub">ESTILO RUSH: DUEL</span>
+        </span>
+      </button>
+      <div class="head-spacer"></div>
+      <span class="pill" aria-label="Moedas">🪙 <span id="lobby-coins" class="coin">60</span></span>
+      <button id="btn-install" class="icon-btn hidden" aria-label="Instalar aplicativo" title="Instalar">⬇️</button>
+      <button id="btn-open-settings" class="icon-btn" aria-label="Ajustes" title="Ajustes">⚙️</button>
+    </header>
+
+    <section class="card hero" aria-label="Prévia do jogo">
+      <div class="hero-board" aria-hidden="true">
+        <svg id="hero-board-svg" viewBox="0 0 600 600"></svg>
+        <svg class="hero-stencil" viewBox="0 0 200 200" id="hero-stencil-svg"></svg>
+      </div>
+      <div>
+        <h1 class="display">Ache o recorte.<br>Bata a campainha.</h1>
+        <p>Encontre no tecido o trecho que o molde reproduz da carta-objetivo — peça, lugar e giro certos — antes do oponente.</p>
+      </div>
+    </section>
+
+    <div id="guest-banner" class="card guest-banner hidden">
+      <p><strong>Primeira vez?</strong> Jogue agora como convidado, sem cadastro. O perfil é opcional e fica salvo neste aparelho.</p>
+      <button id="btn-guest-play" class="btn btn-primary" style="padding:12px 16px;white-space:nowrap">Jogar agora</button>
+    </div>
+
+    <nav class="mode-grid" aria-label="Modo de jogo">
+      <button class="mode-card" data-mode="bot" aria-pressed="true">
+        <span class="mode-ico">🤖</span><span class="mode-name">Vs. Bot</span>
+        <span class="mode-desc">Duelo contra o relógio do bot</span>
+      </button>
+      <button class="mode-card" data-mode="solo" aria-pressed="false">
+        <span class="mode-ico">⏱️</span><span class="mode-name">Contrarrelógio</span>
+        <span class="mode-desc">10 rodadas, menor tempo total</span>
+      </button>
+      <button class="mode-card" data-mode="p2p" aria-pressed="false">
+        <span class="mode-ico">⚡</span><span class="mode-name">Sala P2P</span>
+        <span class="mode-desc">Duelo com um amigo, código de 4 caracteres</span>
+      </button>
+      <button class="mode-card" data-mode="daily" aria-pressed="false">
+        <span class="mode-ico">📅</span><span class="mode-name">Desafio do dia</span>
+        <span class="mode-desc" id="daily-desc">5 rodadas iguais para todo mundo hoje</span>
+      </button>
+    </nav>
+
+    <section id="mode-extra-bot" class="card mode-extra">
+      <div class="row">
+        <strong style="flex:1">Dificuldade do bot</strong>
+        <div class="seg" role="group" aria-label="Dificuldade do bot">
+          <button data-diff="easy" aria-pressed="false">Fácil</button>
+          <button data-diff="medium" aria-pressed="true">Médio</button>
+          <button data-diff="hard" aria-pressed="false">Difícil</button>
+        </div>
+      </div>
+      <p id="bot-desc" style="margin:8px 0 0;color:var(--muted);font-size:.88em"></p>
+    </section>
+
+    <section id="mode-extra-p2p" class="card mode-extra hidden">
+      <div id="p2p-status" class="p2p-status" role="status">Crie uma sala ou entre com o código de 4 caracteres de um amigo.</div>
+      <div class="row" style="margin-top:10px">
+        <button id="btn-create-room" class="btn btn-primary" style="flex:1;padding:13px">➕ Criar sala</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="input-room-code" class="code-input" type="text" maxlength="4" placeholder="CÓD." autocomplete="off" autocapitalize="characters" aria-label="Código da sala">
+        <button id="btn-join-room" class="btn btn-sky" style="padding:13px 20px">Entrar</button>
+      </div>
+      <div id="created-room-box" class="hidden" style="margin-top:12px">
+        <div style="text-align:center;color:var(--muted);font-size:.8em;font-weight:800;letter-spacing:.1em">CÓDIGO DA SALA</div>
+        <div id="room-code-display" class="room-code">----</div>
+        <div class="row" style="justify-content:center;margin-top:6px">
+          <button id="btn-copy-code" class="btn btn-soft" style="padding:10px 16px">Copiar código</button>
+          <button id="btn-share-room" class="btn btn-sky" style="padding:10px 16px">Compartilhar convite</button>
+        </div>
+      </div>
+      <div id="p2p-players" class="hidden" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+        <div class="opp-card"><span id="p2p-me-avatar" class="avatar" style="width:40px;height:40px;font-size:22px">🧵</span>
+          <strong id="p2p-me-name">Você</strong><span id="p2p-me-ready" class="ready-tag">aguardando</span></div>
+        <div class="opp-card"><span id="p2p-opp-avatar" class="avatar" style="width:40px;height:40px;font-size:22px">❓</span>
+          <strong id="p2p-opp-name">Oponente</strong><span id="p2p-opp-ready" class="ready-tag">aguardando</span></div>
+        <button id="btn-leave-room" class="btn btn-soft" style="padding:11px">Sair da sala</button>
+      </div>
+    </section>
+
+    <button id="btn-start" class="btn btn-primary display">INICIAR DUELO →</button>
+
+    <div class="lobby-actions">
+      <button id="btn-howto" class="btn btn-soft">❓ Como jogar</button>
+      <button id="btn-shop" class="btn btn-soft">🧶 Loja</button>
+      <button id="btn-config" class="btn btn-soft">🎛️ Partida</button>
+    </div>
+
+    <section class="card level-card" aria-label="Seu nível">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
+        <strong id="level-title">Nível 1 · Aprendiz</strong>
+        <span id="level-next" style="color:var(--muted);font-size:.88em;font-weight:600"></span>
+      </div>
+      <div class="level-bar"><div id="level-fill" class="level-fill" style="width:0%"></div></div>
+      <p id="level-desc" style="margin:8px 0 0;color:var(--muted);font-size:.88em;line-height:1.4"></p>
+    </section>
+
+    <div class="stats-row" id="lobby-stats"></div>
+    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.0 · feito para validar no celular e no PC</div>
+  </div>
+</div>
+
+<!-- ================= PARTIDA ================= -->
+<div id="screen-game" class="hidden">
+  <header class="game-head">
+    <button id="btn-back-lobby" class="icon-btn" aria-label="Voltar ao lobby" title="Voltar">←</button>
+    <div class="score-box" aria-label="Placar">
+      <span class="nm" id="score-me-name">Você</span><span class="score-me" id="game-score-me">0</span>
+      <span style="color:var(--muted)">×</span>
+      <span class="score-opp" id="game-score-opp">0</span><span class="nm" id="score-opp-name">Bot</span>
+      <span style="color:var(--muted);font-size:.82em" id="game-target-cap">/5</span>
+    </div>
+    <span class="pill round-pill" id="game-status-text">Rodada 1</span>
+    <span class="pill" id="game-coins-pill" aria-label="Moedas">🪙 <span id="game-coins" class="coin">60</span></span>
+    <button id="btn-hint" class="btn" style="padding:9px 12px;background:rgba(251,191,36,.18);border-color:var(--amber);color:var(--amber)" aria-label="Dica em etapas, custa 10 moedas uma vez por rodada">💡 <span id="hint-label">10</span></button>
+  </header>
+
+  <div class="opp-bar-wrap" id="opp-bar-wrap">
+    <div class="opp-bar-label"><span id="opp-bar-name">🤖 Bot pensando…</span><span id="opp-bar-time"></span></div>
+    <div class="opp-bar"><div id="opp-bar-fill"></div></div>
+  </div>
+
+  <main class="game-main">
+    <div class="target-row">
+      <div class="target-col">
+        <span class="target-label">Carta-objetivo</span>
+        <div id="target-card-box"><svg id="target-svg" viewBox="0 0 200 200" role="img" aria-label="Carta-objetivo"></svg></div>
+        <span id="target-garment-label">Suéter</span>
+      </div>
+      <div class="round-info">
+        <span class="pill">⏱️ <span id="round-clock">0,0s</span></span>
+        <span class="pill hidden" id="total-clock-pill">Total <span id="total-clock">0,0s</span></span>
+        <span class="pill hidden" id="freeze-pill" style="color:var(--rose);border-color:var(--rose)">❄️ Congelado <span id="freeze-count"></span></span>
+      </div>
+    </div>
+
+    <div class="board-wrap">
+      <div class="board-frame">
+        <div id="board-stage" aria-label="Tabuleiro de tecido 6 por 6. Arraste o molde ou toque numa casa.">
+          <svg id="board-svg" viewBox="0 0 600 600"></svg>
+          <div id="hint-region" class="hidden"></div>
+          <div id="hint-overlay" class="hidden"></div>
+          <div id="active-stencil-wrapper" role="slider" tabindex="0" aria-label="Molde arrastável. Use as setas para mover, R para girar e Espaço para a campainha.">
+            <div id="active-stencil-inner"><svg id="active-stencil-svg" viewBox="0 0 200 200"></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="tutorial-card" class="card hidden">
+    <span class="tut-step" id="tutorial-step">Passo 1 de 4</span>
+    <p id="tutorial-text"></p>
+    <button id="btn-tutorial-exit" class="btn btn-soft" style="padding:9px 13px">Sair</button>
+  </div>
+
+  <div class="garment-strip" id="garment-strip" role="group" aria-label="Escolher molde"></div>
+
+  <footer class="game-foot">
+    <div class="foot-side">
+      <button id="btn-rotate" class="btn" aria-label="Girar molde 90 graus">↻ Girar</button>
+    </div>
+    <button id="btn-bell" aria-label="Bater a campainha" title="Campainha (Espaço)"></button>
+    <span id="bell-freeze" class="hidden" aria-hidden="true"></span>
+    <div class="foot-side right">
+      <div class="reaction-wrap">
+        <div id="reaction-popover" class="hidden" role="group" aria-label="Reações">
+          <button data-react="🔥|CRAVOU!" aria-label="Reação: cravou">🔥</button>
+          <button data-react="😎|Fácil!" aria-label="Reação: fácil">😎</button>
+          <button data-react="😂|OPSS!" aria-label="Reação: opss">😂</button>
+          <button data-react="👏|Boa!" aria-label="Reação: boa">👏</button>
+        </div>
+        <button id="btn-reaction-toggle" class="icon-btn" style="width:48px;height:48px;font-size:22px" aria-label="Enviar reação" aria-expanded="false">☺</button>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ================= COMO JOGAR ================= -->
+<div id="modal-howto" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="howto-title">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="howto-title">Como jogar</h2>
+      <button class="icon-btn" data-close="modal-howto" aria-label="Fechar">✕</button></div>
+    <div class="howto-steps">
+      <div><span class="howto-num">1</span><p><strong>Olhe a carta-objetivo.</strong> Ela mostra uma peça de roupa recortada num trecho do tecido, já girada do jeito certo.</p></div>
+      <div><span class="howto-num">2</span><p><strong>Escolha o molde</strong> igual ao da carta: suéter, calça, colete, vestido, camiseta, shorts ou chapéu.</p></div>
+      <div><span class="howto-num">3</span><p><strong>Arraste o molde</strong> pelo tabuleiro (ou toque numa casa) até o recorte ficar igual ao da carta. Use <strong>Girar</strong> quando a peça estiver deitada ou de cabeça para baixo.</p></div>
+      <div><span class="howto-num">4</span><p><strong>Bata a campainha!</strong> Acertou peça, lugar e giro: ponto seu. Bateu errado: você congela por 1,5 segundo — nada de sair batendo em tudo.</p></div>
+      <div><span class="howto-num">💡</span><p><strong>Dica em etapas</strong> (10 moedas, uma vez por rodada): primeiro a peça, depois a região do tabuleiro, depois o lugar exato.</p></div>
+      <div><span class="howto-num">⌨️</span><p>No PC: <strong>setas ou WASD</strong> movem, <strong>1 a 7</strong> trocam a peça, <strong>R</strong> gira e <strong>Espaço</strong> bate a campainha.</p></div>
+    </div>
+    <div class="stack">
+      <button id="btn-start-tutorial" class="btn btn-primary">▶ Fazer o tutorial jogável</button>
+      <button class="btn btn-soft" data-close="modal-howto">Entendi, voltar</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CONFIGURAÇÕES DA PARTIDA ================= -->
+<div id="modal-config" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="config-title">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="config-title">Configurações da partida</h2>
+      <button class="icon-btn" data-close="modal-config" aria-label="Fechar">✕</button></div>
+    <div id="config-rows"></div>
+    <p style="color:var(--muted);font-size:.88em;line-height:1.4">No duelo P2P, quem cria a sala manda nestas configurações e elas são sincronizadas para o convidado.</p>
+  </div>
+</div>
+
+<!-- ================= AJUSTES ================= -->
+<div id="modal-settings" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="settings-title">Ajustes</h2>
+      <button class="icon-btn" data-close="modal-settings" aria-label="Fechar">✕</button></div>
+    <div id="settings-rows"></div>
+    <div class="stack" style="margin-top:16px">
+      <button id="btn-check-update" class="btn btn-soft">🔄 Buscar atualização</button>
+      <button id="btn-restore-defaults" class="btn btn-soft">Restaurar padrões</button>
+      <button id="btn-reset-stats" class="btn btn-danger">Zerar estatísticas e moedas</button>
+    </div>
+    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.0</p>
+  </div>
+</div>
+
+<!-- ================= LOJA ================= -->
+<div id="modal-shop" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="shop-title">Loja do ateliê</h2>
+      <span class="pill">🪙 <span id="shop-coins" class="coin">60</span></span>
+      <button class="icon-btn" data-close="modal-shop" aria-label="Fechar">✕</button></div>
+    <h3 style="margin:6px 0 10px">Coleções de tecido</h3>
+    <div class="shop-grid" id="shop-themes"></div>
+    <h3 style="margin:18px 0 10px">Molduras do avatar</h3>
+    <div class="shop-grid" id="shop-frames"></div>
+    <p style="color:var(--muted);font-size:.88em;line-height:1.4">Moedas vêm de rodadas vencidas, com bônus por rapidez e por sequência de acertos. Compras ficam salvas neste aparelho.</p>
+  </div>
+</div>
+
+<!-- ================= PERFIL ================= -->
+<div id="modal-profile" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="profile-title">
+  <div class="sheet">
+    <div class="sheet-head"><h2 id="profile-title">Seu perfil de ateliê</h2>
+      <button class="icon-btn" data-close="modal-profile" aria-label="Fechar">✕</button></div>
+    <p style="color:var(--muted);margin-top:0;font-size:.92em">Salvo só neste navegador, sem cadastro online. É opcional: dá para jogar como convidado.</p>
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:14px">
+      <div id="profile-preview" class="avatar" style="width:84px;height:84px;border-radius:20px;font-size:44px">🧵</div>
+      <div id="camera-box" class="hidden" style="display:flex;flex-direction:column;align-items:center;gap:8px">
+        <video id="camera-video" autoplay playsinline style="width:160px;height:160px;object-fit:cover;border-radius:16px;border:2px solid var(--sky);background:#000"></video>
+        <div style="display:flex;gap:8px">
+          <button id="btn-capture-photo" class="btn btn-sky" style="padding:10px 16px">📸 Capturar</button>
+          <button id="btn-cancel-camera" class="btn btn-soft" style="padding:10px 16px">Cancelar</button>
+        </div>
+        <canvas id="camera-canvas" class="hidden"></canvas>
+      </div>
+    </div>
+    <label for="input-nickname" style="font-weight:700;font-size:.92em">Apelido</label>
+    <input id="input-nickname" class="text-input" type="text" maxlength="16" placeholder="Ex.: Tesoura Veloz" style="margin:6px 0 12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:14px">
+      <button id="btn-open-camera" class="btn btn-soft" style="padding:12px">📷 Câmera</button>
+      <label class="btn btn-soft" style="padding:12px;text-align:center;cursor:pointer">🖼️ Galeria
+        <input id="input-file-avatar" type="file" accept="image/*" class="hidden"></label>
+    </div>
+    <div style="font-weight:700;font-size:.92em;margin-bottom:7px">Ou escolha um ícone:</div>
+    <div id="avatar-icons-grid" class="avatar-grid" style="margin-bottom:18px"></div>
+    <div class="stack">
+      <button id="btn-save-profile" class="btn btn-primary">Salvar e entrar</button>
+      <button id="btn-delete-profile" class="btn btn-soft">Apagar perfil e voltar a convidado</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= RESUMO ================= -->
+<div id="modal-summary" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="summary-title">
+  <div class="sheet" style="text-align:center">
+    <div id="summary-emoji" style="font-size:56px;line-height:1.1">🏆</div>
+    <h2 id="summary-title" style="margin:4px 0">Vitória!</h2>
+    <p id="summary-subtitle" style="color:var(--muted);margin:0"></p>
+    <div class="summary-grid" id="summary-grid"></div>
+    <h3 style="text-align:left;margin:8px 0 4px">Rodada a rodada</h3>
+    <div class="history-list" id="summary-history"></div>
+    <div class="stack">
+      <button id="btn-rematch" class="btn btn-primary">↻ Revanche</button>
+      <button id="btn-share-result" class="btn btn-sky">Compartilhar resultado</button>
+      <button id="btn-summary-lobby" class="btn btn-soft">Voltar ao lobby</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= CONFIRMAR / PAUSA ================= -->
+<div id="modal-confirm" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+  <div class="sheet" style="text-align:center">
+    <h2 id="confirm-title">Sair da partida?</h2>
+    <p id="confirm-text" style="color:var(--muted);line-height:1.45"></p>
+    <div class="stack">
+      <button id="btn-confirm-yes" class="btn btn-danger">Sim, sair</button>
+      <button id="btn-confirm-no" class="btn btn-soft">Continuar jogando</button>
+    </div>
+  </div>
+</div>
+
+<script>
+'use strict';
+/* ================================================================
+   ESTILO RUSH: Duel — Simulador v2.0
+   Arquivo único, sem CDN no núcleo. PeerJS carrega sob demanda
+   só ao usar a Sala P2P. Ao publicar como PWA: servir junto um
+   sw.js (cache do index) — o registro abaixo já está pronto e
+   protegido; a partir de file:// ele simplesmente não roda.
+   ================================================================ */
+const VERSION = 'Simulador v2.0';
+const $ = (id) => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const fmtS = (ms) => (ms/1000).toFixed(1).replace('.', ',') + 's';
+
+/* ---------- PWA pronto para publicar (sem o bug do btoa) ---------- */
+(function setupPWA(){
+  try{
+    const icon = (size) => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="42" fill="#f97316"/><path d="M62 52 C74 66 118 66 130 52 L162 70 L152 102 L136 96 L136 148 L56 148 L56 96 L40 102 L30 70 Z" fill="#fff8e7" stroke="#0f172a" stroke-width="7" stroke-linejoin="round"/><circle cx="146" cy="140" r="26" fill="#e0f2fe" stroke="#0284c7" stroke-width="8"/><circle cx="146" cy="140" r="8" fill="#0284c7"/></svg>`);
+    const manifest = {
+      name:'ESTILO RUSH: Duel', short_name:'EstiloRush', display:'standalone',
+      start_url:'./', scope:'./', background_color:'#0f172a', theme_color:'#f97316',
+      icons:[{src:icon(192),sizes:'192x192',type:'image/svg+xml',purpose:'any'},
+             {src:icon(512),sizes:'512x512',type:'image/svg+xml',purpose:'any'}]
+    };
+    const link = document.createElement('link');
+    link.rel = 'manifest';
+    link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
+    document.head.appendChild(link);
+    const touch = document.createElement('link');
+    touch.rel = 'apple-touch-icon'; touch.href = icon(192);
+    document.head.appendChild(touch);
+  }catch(e){/* manifesto é melhoria progressiva */}
+  try{
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js').catch(()=>{});
+    }
+  }catch(e){}
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault(); deferred = e; $('btn-install').classList.remove('hidden');
+  });
+  $('btn-install').addEventListener('click', async () => {
+    if (!deferred) return;
+    deferred.prompt();
+    try{ await deferred.userChoice; }catch(e){}
+    deferred = null; $('btn-install').classList.add('hidden');
+  });
+})();
+
+/* ---------- Constantes do jogo ---------- */
+const AVATAR_ICONS = ['🧵','✂️','🐱','🦊','🤖','👑','⚡','🦋','🎨','🐼','🦁','🌟'];
+const GARMENTS = {
+  sweater:{name:'Suéter',  path:'M 72 24 C 82 38 118 38 128 24 L 174 44 L 168 114 L 146 104 L 146 176 L 54 176 L 54 104 L 32 114 L 26 44 Z'},
+  pants:  {name:'Calça',   path:'M 48 22 L 152 22 L 162 178 L 116 178 L 100 84 L 84 178 L 38 178 Z'},
+  vest:   {name:'Colete',  path:'M 54 24 L 78 24 L 100 74 L 122 24 L 146 24 L 146 58 C 134 66 134 92 146 100 L 150 176 L 50 176 L 54 100 C 66 92 66 66 54 58 Z'},
+  dress:  {name:'Vestido', path:'M 68 22 C 80 36 120 36 132 22 L 138 74 L 168 178 L 32 178 L 62 74 Z'},
+  tshirt: {name:'Camiseta',path:'M 70 30 C 84 46 116 46 130 30 L 176 66 L 146 98 L 146 176 L 54 176 L 54 98 L 24 66 Z'},
+  shorts: {name:'Shorts',  path:'M 44 34 L 156 34 L 166 132 L 112 132 L 100 82 L 88 132 L 34 132 Z'},
+  hat:    {name:'Chapéu',  path:'M 40 128 C 40 66 68 38 100 38 C 132 38 160 66 160 128 L 184 142 L 184 162 L 16 162 L 16 142 Z'}
+};
+const GARMENT_IDS = Object.keys(GARMENTS);
+const THEMES = {
+  classico:{name:'Clássico', price:0,   colors:['#ef4444','#2563eb','#facc15','#10b981','#a855f7','#f97316']},
+  pastel:  {name:'Pastel',   price:0,   colors:['#f48fb1','#90caf9','#ffe082','#a5d6a7','#ce93d8','#ffcc80']},
+  contraste:{name:'Alto contraste', price:0, colors:['#ff1744','#00b0ff','#ffea00','#00e676','#d500f9','#ff9100']},
+  jeans:   {name:'Jeans',    price:80,  colors:['#1e3a8a','#2563eb','#38bdf8','#93c5fd','#f59e0b','#e2e8f0']},
+  festa:   {name:'Festa',    price:120, colors:['#e11d48','#f59e0b','#84cc16','#06b6d4','#8b5cf6','#ec4899']},
+  terra:   {name:'Terra',    price:160, colors:['#b45309','#92400e','#65a30d','#0f766e','#be123c','#fde68a']}
+};
+const FRAMES = {
+  nenhuma:{name:'Sem moldura', price:0, cls:''},
+  ouro:   {name:'Ouro',  price:100, cls:'frame-ouro'},
+  azul:   {name:'Azul',  price:60,  cls:'frame-azul'},
+  rosa:   {name:'Rosa',  price:60,  cls:'frame-rosa'},
+  verde:  {name:'Verde', price:60,  cls:'frame-verde'}
+};
+const BOTS = {
+  easy:  {name:'Ponto Solto',   icon:'🐢', min:15000, max:20000, desc:'Ponto Solto 🐢 costuma achar em 15 a 20 segundos. Bom para aquecer.'},
+  medium:{name:'Tesoura Ágil',  icon:'✂️', min:9500,  max:13500, desc:'Tesoura Ágil ✂️ costuma achar em 9 a 14 segundos. Duelo de verdade.'},
+  hard:  {name:'Mestre do Corte',icon:'👑',min:5500,  max:8500,  desc:'Mestre do Corte 👑 costuma achar em 6 a 9 segundos. Boa sorte!'}
+};
+const LEVELS = [
+  {level:1, name:'Aprendiz',        need:0,  rotations:[0],           half:false, desc:'Nível 1: a peça vem sempre em pé, sem giro. Acerte 8 rodadas para subir.'},
+  {level:2, name:'Costureiro',      need:8,  rotations:[0,180],       half:false, desc:'Nível 2: a peça pode vir de cabeça para baixo. Acerte 20 rodadas no total para subir.'},
+  {level:3, name:'Modelista',       need:20, rotations:[0,90,180,270],half:false, desc:'Nível 3: a peça pode vir deitada, em qualquer giro. Acerte 45 rodadas no total para o nível máximo.'},
+  {level:4, name:'Mestre do Ateliê',need:45, rotations:[0,90,180,270],half:true,  desc:'Nível 4: além de qualquer giro, o recorte pode cair entre as casas (meio deslocamento).'}
+];
+const HINT_COST = 10, FREEZE_MS = 1500;
+
+function mulberry32(a){
+  return function(){
+    let t = a += 0x6D2B79F5;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function hashSeed(str){
+  let h = 2166136261;
+  for (let i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+
+/* ---------- Estado e persistência ---------- */
+const KEY = 'estilo_rush_v3';
+const DEFAULTS = {
+  profile:{name:'', avatarType:'icon', avatarValue:'🧵', frame:'nenhuma', guest:true},
+  config:{mode:'bot', difficulty:'medium', theme:'classico', targetScore:5,
+          garments:['sweater','pants','vest','dress','tshirt','shorts','hat'],
+          showGrid:true, sound:true, vibrate:true, plate:'translucida',
+          appTheme:'dark', font:'m'},
+  stats:{coins:60, streak:0, bestStreak:0, bestRoundMs:null, totalCorrect:0,
+         bot:{wins:0,losses:0}, p2p:{wins:0,losses:0},
+         solo:{bestTotalMs:null, completions:0},
+         daily:{lastDate:'', bestMs:null, completions:0},
+         tutorialDone:false},
+  owned:{themes:['classico','pastel','contraste'], frames:['nenhuma']}
+};
+let S = JSON.parse(JSON.stringify(DEFAULTS));
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if (raw){
+      const p = JSON.parse(raw);
+      S.profile = {...DEFAULTS.profile, ...(p.profile||{})};
+      S.config  = {...DEFAULTS.config,  ...(p.config||{})};
+      S.stats   = {...DEFAULTS.stats,   ...(p.stats||{})};
+      S.stats.bot = {...DEFAULTS.stats.bot, ...((p.stats||{}).bot||{})};
+      S.stats.p2p = {...DEFAULTS.stats.p2p, ...((p.stats||{}).p2p||{})};
+      S.stats.solo = {...DEFAULTS.stats.solo, ...((p.stats||{}).solo||{})};
+      S.stats.daily = {...DEFAULTS.stats.daily, ...((p.stats||{}).daily||{})};
+      S.owned = {...DEFAULTS.owned, ...(p.owned||{})};
+    } else {
+      /* importa da versão anterior (v2), se existir neste aparelho */
+      const prof = localStorage.getItem('estilo_rush_profile_v2');
+      const stat = localStorage.getItem('estilo_rush_stats_v2');
+      if (prof){ const p = JSON.parse(prof); if (p.name){ S.profile.name = p.name; S.profile.guest = false; }
+        if (p.avatarValue){ S.profile.avatarType = p.avatarType||'icon'; S.profile.avatarValue = p.avatarValue; } }
+      if (stat){ const s = JSON.parse(stat);
+        if (typeof s.coins === 'number') S.stats.coins = s.coins;
+        if (s.bestTimeMs) S.stats.bestRoundMs = s.bestTimeMs; }
+    }
+  }catch(e){}
+  if (!Array.isArray(S.config.garments) || !S.config.garments.length) S.config.garments = [...DEFAULTS.config.garments];
+  S.config.garments = S.config.garments.filter(g => GARMENTS[g]);
+  if (!THEMES[S.config.theme]) S.config.theme = 'classico';
+  if (!S.owned.themes.includes(S.config.theme)) S.config.theme = 'classico';
+}
+function saveState(){
+  try{ localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch(e){ /* foto grande demais ou armazenamento cheio: tenta sem a foto */
+    try{
+      const copy = JSON.parse(JSON.stringify(S));
+      if (copy.profile.avatarType === 'image'){ copy.profile.avatarType='icon'; copy.profile.avatarValue='🧵'; }
+      localStorage.setItem(KEY, JSON.stringify(copy));
+    }catch(e2){}
+  }
+}
+const levelInfo = () => {
+  let cur = LEVELS[0];
+  for (const l of LEVELS) if (S.stats.totalCorrect >= l.need) cur = l;
+  const next = LEVELS.find(l => l.need > S.stats.totalCorrect) || null;
+  return {cur, next};
+};
+const playerName = () => S.profile.name || 'Convidado';
+
+/* ---------- Áudio e vibração ---------- */
+const AudioFX = {
+  ctx:null,
+  init(){
+    if (!this.ctx){
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (C) this.ctx = new C();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+  },
+  tone(freq, dur, type='sine', gain=0.12, delay=0, slideTo=null){
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, t);
+    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
+    g.gain.setValueAtTime(gain, t);
+    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+    o.connect(g); g.connect(this.ctx.destination);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  play(kind){
+    if (!S.config.sound) return;
+    this.init(); if (!this.ctx) return;
+    if (kind==='bell'){ [1568,3136,4186].forEach((f,i)=>this.tone(f, i?0.5:1.0,'sine',i?0.07:0.22)); }
+    else if (kind==='snap'){ this.tone(460,0.06,'triangle',0.08,0,220); }
+    else if (kind==='rotate'){ this.tone(520,0.08,'sine',0.08,0,780); }
+    else if (kind==='error'){ this.tone(160,0.24,'sawtooth',0.09,0,115); }
+    else if (kind==='fanfare'){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>this.tone(f,0.36,'triangle',0.13,i*0.09)); }
+    else if (kind==='coin'){ this.tone(988,0.09,'square',0.05); this.tone(1319,0.16,'square',0.05,0.08); }
+  }
+};
+const buzz = (pattern) => { if (S.config.vibrate && navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} };
+
+/* ---------- Tabuleiro e moldes ---------- */
+function generateBoard(seed){
+  const rand = mulberry32(seed);
+  const types = ['solid','vsplit','hsplit','diag','quad','stripes','diamond','flower'];
+  const board = [];
+  for (let r=0;r<6;r++){
+    const row = [];
+    for (let c=0;c<6;c++){
+      const type = types[Math.floor(rand()*types.length)];
+      const pool = [0,1,2,3,4,5], pick = [];
+      for (let i=0;i<4;i++) pick.push(pool.splice(Math.floor(rand()*pool.length),1)[0]);
+      /* evita a cor dominante igual à do vizinho: menos fusão visual */
+      const left = c>0 ? row[c-1].c1 : -1, top = r>0 ? board[r-1][c].c1 : -1;
+      if (pick[0]===left || pick[0]===top){
+        const alt = pick.findIndex(x => x!==left && x!==top);
+        if (alt>0) [pick[0],pick[alt]] = [pick[alt],pick[0]];
+      }
+      row.push({type, c1:pick[0], c2:pick[1], c3:pick[2], c4:pick[3]});
+    }
+    board.push(row);
+  }
+  return {board, rand};
+}
+function tileSVG(t,x,y,s,colors){
+  const c1=colors[t.c1],c2=colors[t.c2],c3=colors[t.c3],c4=colors[t.c4],h=s/2;
+  let out='';
+  switch(t.type){
+    case 'vsplit': out=`<rect x="${x}" y="${y}" width="${h}" height="${s}" fill="${c1}"/><rect x="${x+h}" y="${y}" width="${h}" height="${s}" fill="${c2}"/>`; break;
+    case 'hsplit': out=`<rect x="${x}" y="${y}" width="${s}" height="${h}" fill="${c1}"/><rect x="${x}" y="${y+h}" width="${s}" height="${h}" fill="${c2}"/>`; break;
+    case 'diag': out=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c1}"/><polygon points="${x},${y+s} ${x+s},${y} ${x+s},${y+s}" fill="${c2}"/>`; break;
+    case 'quad': out=`<rect x="${x}" y="${y}" width="${h}" height="${h}" fill="${c1}"/><rect x="${x+h}" y="${y}" width="${h}" height="${h}" fill="${c2}"/><rect x="${x}" y="${y+h}" width="${h}" height="${h}" fill="${c3}"/><rect x="${x+h}" y="${y+h}" width="${h}" height="${h}" fill="${c4}"/>`; break;
+    case 'stripes': { const w=s/4; out=[0,1,2,3].map(i=>`<rect x="${x}" y="${y+i*w}" width="${s}" height="${w}" fill="${i%2?c2:c1}"/>`).join(''); } break;
+    case 'diamond': out=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c1}"/><polygon points="${x+h},${y+9} ${x+s-9},${y+h} ${x+h},${y+s-9} ${x+9},${y+h}" fill="${c2}"/>`; break;
+    case 'flower': out=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c1}"/><path d="M ${x+h} ${y+h} Q ${x+h} ${y+11} ${x+11} ${y+11} Q ${x+11} ${y+h} ${x+h} ${y+h} Q ${x+h} ${y+11} ${x+s-11} ${y+11} Q ${x+s-11} ${y+h} ${x+h} ${y+h} Q ${x+h} ${y+s-11} ${x+s-11} ${y+s-11} Q ${x+s-11} ${y+h} ${x+h} ${y+h} Q ${x+h} ${y+s-11} ${x+11} ${y+s-11} Q ${x+11} ${y+h} ${x+h} ${y+h}" fill="${c2}"/>`; break;
+    default: out=`<rect x="${x}" y="${y}" width="${s}" height="${s}" fill="${c1}"/>`;
+  }
+  return out + `<rect x="${x+1.5}" y="${y+1.5}" width="${s-3}" height="${s-3}" fill="none" stroke="rgba(15,23,42,.28)" stroke-width="3"/>`;
+}
+function boardSVG(board, themeId, showGrid){
+  const colors = THEMES[themeId].colors;
+  let out='';
+  for (let r=0;r<6;r++) for (let c=0;c<6;c++) out += tileSVG(board[r][c], c*100, r*100, 100, colors);
+  if (showGrid) for (let i=1;i<6;i++){
+    out += `<line x1="${i*100}" y1="0" x2="${i*100}" y2="600" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`;
+    out += `<line x1="0" y1="${i*100}" x2="600" y2="${i*100}" stroke="rgba(255,255,255,.35)" stroke-width="2"/>`;
+  }
+  return out;
+}
+function garmentIconSVG(id, fill='#f59e0b'){
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><path d="${GARMENTS[id].path}" fill="${fill}" stroke="rgba(15,23,42,.55)" stroke-width="9" stroke-linejoin="round"/></svg>`;
+}
+function stencilPlateSVG(id, plate){
+  const path = GARMENTS[id].path;
+  if (plate === 'contorno'){
+    return `<path d="${path}" fill="rgba(255,255,255,.14)" stroke="#f8fafc" stroke-width="7" stroke-linejoin="round"/>
+            <path d="${path}" fill="none" stroke="rgba(15,23,42,.65)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  }
+  const alpha = plate === 'solida' ? 0.96 : 0.58;
+  return `<defs><mask id="cut-mask"><rect x="0" y="0" width="200" height="200" fill="white"/><path d="${path}" fill="black"/></mask></defs>
+    <rect x="4" y="4" width="192" height="192" rx="18" fill="rgba(255,255,255,${alpha})" stroke="#e2e8f0" stroke-width="4" mask="url(#cut-mask)"/>
+    <path d="${path}" fill="none" stroke="rgba(15,23,42,.5)" stroke-width="3.5" stroke-linejoin="round"/>`;
+}
+
+/* ---------- Partida ---------- */
+const match = {
+  active:false, mode:'bot', round:1, roundId:0, totalRounds:5, targetScore:5,
+  scoreMe:0, scoreOpp:0, coinsEarned:0, history:[], boardData:[],
+  target:{stencil:'sweater',row:0,col:0,rotation:0},
+  player:{stencil:'sweater',row:2,col:2,rotation:0},
+  garments:[...GARMENT_IDS], rotations:[0,90,180,270], half:false, theme:'classico',
+  roundStart:0, pausedAt:0, paused:false, locked:false, decided:false,
+  errors:0, hintStage:0, hintPaid:false, frozenUntil:0,
+  botDeadline:0, botTotal:0, totalStart:0, dailyDate:'', tutorialStep:0,
+  timers:new Set(), raf:0
+};
+function later(fn, ms){
+  const id = setTimeout(()=>{ match.timers.delete(id); fn(); }, ms);
+  match.timers.add(id); return id;
+}
+function clearTimers(){
+  match.timers.forEach(id=>clearTimeout(id)); match.timers.clear();
+  if (match.raf) cancelAnimationFrame(match.raf); match.raf = 0;
+}
+const oppName = () => match.mode==='bot' ? BOTS[S.config.difficulty].name
+  : match.mode==='p2p' ? (p2p.oppName || 'Oponente')
+  : match.mode==='daily' ? 'Desafio' : 'Relógio';
+
+function renderAvatarInto(el, prof){
+  el.className = el.className.replace(/\bframe-\w+/g,'').trim();
+  const frameCls = FRAMES[prof.frame||'nenhuma']?.cls;
+  if (frameCls) el.classList.add(frameCls);
+  if (prof.avatarType==='image' && prof.avatarValue){
+    el.innerHTML = `<img src="${prof.avatarValue}" alt="">`;
+  } else el.textContent = prof.avatarValue || '🧵';
+}
+let stickerTimeout = null;
+function showSticker(emoji, text, bg='linear-gradient(135deg,#059669,#0d9488)'){
+  const toast = $('sticker-toast');
+  $('sticker-emoji').textContent = emoji;
+  $('sticker-text').textContent = text;
+  toast.style.background = bg;
+  toast.classList.remove('hidden','sticker-pop'); void toast.offsetWidth;
+  toast.classList.add('sticker-pop');
+  clearTimeout(stickerTimeout);
+  stickerTimeout = setTimeout(()=>toast.classList.add('hidden'), 1450);
+}
+function launchConfetti(){
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const canvas = $('confetti-canvas'), ctx = canvas.getContext('2d');
+  canvas.width = innerWidth; canvas.height = innerHeight;
+  const colors = THEMES[match.theme].colors;
+  const pts = Array.from({length:64},()=>({
+    x:canvas.width/2+(Math.random()-.5)*140, y:canvas.height*.42,
+    vx:(Math.random()-.5)*14, vy:-Math.random()*12-4,
+    s:Math.random()*7+4, c:colors[Math.floor(Math.random()*colors.length)],
+    r:Math.random()*360, vr:(Math.random()-.5)*14, life:1
+  }));
+  (function step(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive=false;
+    for (const p of pts){
+      if (p.life<=0) continue; alive=true;
+      p.x+=p.vx; p.y+=p.vy; p.vy+=.42; p.r+=p.vr; p.life-=.018;
+      ctx.save(); ctx.globalAlpha=Math.max(0,p.life);
+      ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180);
+      ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s); ctx.restore();
+    }
+    if (alive) requestAnimationFrame(step); else ctx.clearRect(0,0,canvas.width,canvas.height);
+  })();
+}
+
+/* ---------- Lobby ---------- */
+function todayKey(){
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+function syncLobby(){
+  document.documentElement.dataset.appTheme = S.config.appTheme;
+  document.documentElement.dataset.font = S.config.font;
+  $('lobby-name').textContent = playerName();
+  renderAvatarInto($('lobby-avatar'), S.profile);
+  $('lobby-coins').textContent = S.stats.coins;
+  $('guest-banner').classList.toggle('hidden', !(S.profile.guest && !S.stats.tutorialDone));
+  document.querySelectorAll('.mode-card').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.mode === S.config.mode)));
+  $('mode-extra-bot').classList.toggle('hidden', S.config.mode !== 'bot');
+  $('mode-extra-p2p').classList.toggle('hidden', S.config.mode !== 'p2p');
+  document.querySelectorAll('[data-diff]').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.diff === S.config.difficulty)));
+  $('bot-desc').textContent = BOTS[S.config.difficulty].desc;
+  const doneToday = S.stats.daily.lastDate === todayKey();
+  $('daily-desc').textContent = doneToday
+    ? `Feito hoje${S.stats.daily.bestMs ? ' · melhor ' + fmtS(S.stats.daily.bestMs) : ''} — pode repetir para treinar`
+    : '5 rodadas iguais para todo mundo hoje';
+  const startBtn = $('btn-start');
+  if (S.config.mode === 'p2p'){
+    if (!p2p.conn || !p2p.conn.open){ startBtn.textContent = 'Aguardando oponente…'; startBtn.disabled = true; }
+    else if (!p2p.meReady){ startBtn.textContent = 'Estou pronto ✔'; startBtn.disabled = false; }
+    else if (!p2p.oppReady){ startBtn.textContent = 'Aguardando o oponente ficar pronto…'; startBtn.disabled = true; }
+    else if (p2p.isHost){ startBtn.textContent = 'INICIAR DUELO →'; startBtn.disabled = false; }
+    else { startBtn.textContent = 'Pronto! Aguardando o anfitrião iniciar…'; startBtn.disabled = true; }
+  } else {
+    startBtn.disabled = false;
+    startBtn.textContent = S.config.mode==='bot' ? 'INICIAR DUELO →'
+      : S.config.mode==='solo' ? 'COMEÇAR CONTRARRELÓGIO →' : 'FAZER DESAFIO DO DIA →';
+  }
+  const {cur, next} = levelInfo();
+  $('level-title').textContent = `Nível ${cur.level} · ${cur.name}`;
+  $('level-desc').textContent = cur.desc;
+  if (next){
+    const from = cur.need, span = next.need - from;
+    $('level-fill').style.width = clamp(((S.stats.totalCorrect-from)/span)*100,0,100) + '%';
+    $('level-next').textContent = `${S.stats.totalCorrect} acertos · faltam ${next.need - S.stats.totalCorrect} para o nível ${next.level}`;
+  } else {
+    $('level-fill').style.width = '100%';
+    $('level-next').textContent = `${S.stats.totalCorrect} acertos · nível máximo`;
+  }
+  const st = S.stats;
+  $('lobby-stats').innerHTML =
+    `<span>🔥 Sequência: <strong>${st.streak}</strong> (melhor: ${st.bestStreak})</span>` +
+    `<span>⚡ Rodada mais rápida: <strong>${st.bestRoundMs ? fmtS(st.bestRoundMs) : '--'}</strong></span>` +
+    `<span>🤖 Bot: <strong>${st.bot.wins}V × ${st.bot.losses}D</strong></span>` +
+    `<span>⚡ P2P: <strong>${st.p2p.wins}V × ${st.p2p.losses}D</strong></span>` +
+    `<span>⏱️ Contrarrelógio: <strong>${st.solo.bestTotalMs ? fmtS(st.solo.bestTotalMs) : '--'}</strong></span>`;
+  /* prévia do tabuleiro no lobby */
+  const preview = generateBoard(hashSeed('previa-' + todayKey())).board;
+  $('hero-board-svg').innerHTML = boardSVG(preview, S.config.theme, S.config.showGrid);
+  $('hero-stencil-svg').innerHTML = stencilPlateSVG('sweater', 'translucida');
+}
+
+/* ---------- Folhas de escolha (uma por vez, valor atual ao lado) ---------- */
+function buildRows(container, rows){
+  container.innerHTML = '';
+  let openPanel = null;
+  for (const row of rows){
+    const btn = document.createElement('button');
+    btn.className = 'set-row';
+    btn.setAttribute('aria-expanded','false');
+    btn.innerHTML = `<span class="set-name">${row.name}</span><span class="set-val">${row.value()}</span><span aria-hidden="true">›</span>`;
+    const panel = document.createElement('div');
+    panel.className = 'set-panel hidden';
+    btn.addEventListener('click', () => {
+      const willOpen = panel.classList.contains('hidden');
+      if (openPanel && openPanel !== panel){
+        openPanel.classList.add('hidden');
+        openPanel.previousElementSibling.setAttribute('aria-expanded','false');
+      }
+      panel.classList.toggle('hidden', !willOpen);
+      btn.setAttribute('aria-expanded', String(willOpen));
+      openPanel = willOpen ? panel : null;
+      if (willOpen) row.render(panel, () => {
+        btn.querySelector('.set-val').textContent = row.value();
+      });
+    });
+    container.append(btn, panel);
+  }
+}
+function segControl(options, current, onPick){
+  const wrap = document.createElement('div');
+  wrap.className = 'toggle-grid';
+  for (const opt of options){
+    const b = document.createElement('button');
+    b.innerHTML = (opt.icon||'') + `<span>${opt.label}</span>`;
+    b.setAttribute('aria-pressed', String(opt.value === current));
+    b.addEventListener('click', () => {
+      wrap.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      onPick(opt.value);
+    });
+    wrap.appendChild(b);
+  }
+  return wrap;
+}
+const themeName = () => THEMES[S.config.theme].name;
+function buildConfigRows(){
+  buildRows($('config-rows'), [
+    {name:'Coleção de tecido', value:themeName, render:(panel, refresh)=>{
+      const opts = Object.entries(THEMES).filter(([id])=>S.owned.themes.includes(id))
+        .map(([id,t])=>({value:id,label:t.name}));
+      panel.replaceChildren(segControl(opts, S.config.theme, v=>{
+        S.config.theme=v; saveState(); refresh(); syncLobby();
+      }));
+    }},
+    {name:'Meta de pontos (bot e P2P)', value:()=>S.config.targetScore + ' pts', render:(panel,refresh)=>{
+      panel.replaceChildren(segControl(
+        [{value:3,label:'3 pts'},{value:5,label:'5 pts'},{value:7,label:'7 pts'}],
+        S.config.targetScore, v=>{ S.config.targetScore=v; saveState(); refresh(); }));
+    }},
+    {name:'Moldes ativos', value:()=>S.config.garments.length + ' de ' + GARMENT_IDS.length, render:(panel,refresh)=>{
+      const wrap = document.createElement('div'); wrap.className='toggle-grid';
+      for (const id of GARMENT_IDS){
+        const b = document.createElement('button');
+        b.innerHTML = garmentIconSVG(id) + `<span>${GARMENTS[id].name}</span>`;
+        b.setAttribute('aria-pressed', String(S.config.garments.includes(id)));
+        b.addEventListener('click', ()=>{
+          if (S.config.garments.includes(id)){
+            if (S.config.garments.length<=1){ showSticker('✂️','Pelo menos um molde!','linear-gradient(135deg,#d97706,#e11d48)'); return; }
+            S.config.garments = S.config.garments.filter(g=>g!==id);
+          } else S.config.garments.push(id);
+          b.setAttribute('aria-pressed', String(S.config.garments.includes(id)));
+          saveState(); refresh();
+        });
+        wrap.appendChild(b);
+      }
+      panel.replaceChildren(wrap);
+    }},
+    {name:'Placa do molde', value:()=>({translucida:'Translúcida',contorno:'Só contorno',solida:'Sólida'})[S.config.plate],
+     render:(panel,refresh)=>{
+      panel.replaceChildren(segControl(
+        [{value:'translucida',label:'Translúcida'},{value:'contorno',label:'Só contorno'},{value:'solida',label:'Sólida'}],
+        S.config.plate, v=>{ S.config.plate=v; saveState(); refresh(); }));
+    }},
+    {name:'Guia de grade', value:()=>S.config.showGrid?'Ligada':'Desligada', render:(panel,refresh)=>{
+      panel.replaceChildren(segControl(
+        [{value:true,label:'Ligada'},{value:false,label:'Desligada'}],
+        S.config.showGrid, v=>{ S.config.showGrid=v; saveState(); refresh(); syncLobby(); }));
+    }}
+  ]);
+}
+function buildSettingsRows(){
+  buildRows($('settings-rows'), [
+    {name:'Tema do aplicativo', value:()=>S.config.appTheme==='dark'?'Escuro':'Claro', render:(panel,refresh)=>{
+      panel.replaceChildren(segControl(
+        [{value:'dark',label:'🌙 Escuro'},{value:'light',label:'☀️ Claro'}],
+        S.config.appTheme, v=>{ S.config.appTheme=v; saveState(); refresh(); syncLobby(); }));
+    }},
+    {name:'Coleção de tecido', value:themeName, render:(panel,refresh)=>{
+      const opts = Object.entries(THEMES).filter(([id])=>S.owned.themes.includes(id))
+        .map(([id,t])=>({value:id,label:t.name}));
+      panel.replaceChildren(segControl(opts, S.config.theme, v=>{
+        S.config.theme=v; saveState(); refresh(); syncLobby();
+      }));
+    }},
+    {name:'Tamanho da fonte', value:()=>({p:'Pequena',m:'Média',g:'Grande'})[S.config.font], render:(panel,refresh)=>{
+      panel.replaceChildren(segControl(
+        [{value:'p',label:'Pequena'},{value:'m',label:'Média'},{value:'g',label:'Grande'}],
+        S.config.font, v=>{ S.config.font=v; saveState(); refresh(); syncLobby(); }));
+    }},
+    {name:'Som e efeitos', value:()=>S.config.sound?'Ligado':'Desligado', render:(panel,refresh)=>{
+      panel.replaceChildren(segControl(
+        [{value:true,label:'Ligado'},{value:false,label:'Desligado'}],
+        S.config.sound, v=>{ S.config.sound=v; saveState(); refresh(); if(v) AudioFX.play('coin'); }));
+    }},
+    {name:'Vibração', value:()=>S.config.vibrate?'Ligada':'Desligada', render:(panel,refresh)=>{
+      panel.replaceChildren(segControl(
+        [{value:true,label:'Ligada'},{value:false,label:'Desligada'}],
+        S.config.vibrate, v=>{ S.config.vibrate=v; saveState(); refresh(); if(v) buzz(40); }));
+    }}
+  ]);
+}
+
+/* ---------- Loja ---------- */
+function buildShop(){
+  $('shop-coins').textContent = S.stats.coins;
+  const themesEl = $('shop-themes'); themesEl.innerHTML='';
+  for (const [id,t] of Object.entries(THEMES)){
+    const owned = S.owned.themes.includes(id), active = S.config.theme===id;
+    const b = document.createElement('button');
+    b.className='shop-item'; b.setAttribute('aria-pressed', String(active));
+    b.innerHTML = `<span class="shop-swatches">${t.colors.map(c=>`<i style="background:${c}"></i>`).join('')}</span>
+      <strong>${t.name}</strong>
+      <span class="${owned?'owned':'price'}">${active?'Em uso ✔':owned?'Usar esta':'🪙 '+t.price}</span>`;
+    b.addEventListener('click', ()=>{
+      if (!owned){
+        if (S.stats.coins < t.price){ showSticker('🪙',`Faltam ${t.price-S.stats.coins} moedas`,'linear-gradient(135deg,#d97706,#e11d48)'); return; }
+        S.stats.coins -= t.price; S.owned.themes.push(id);
+        showSticker('🧶','Coleção desbloqueada!'); AudioFX.play('coin'); buzz(60);
+      }
+      S.config.theme = id; saveState(); buildShop(); syncLobby();
+    });
+    themesEl.appendChild(b);
+  }
+  const framesEl = $('shop-frames'); framesEl.innerHTML='';
+  for (const [id,f] of Object.entries(FRAMES)){
+    const owned = S.owned.frames.includes(id), active = S.profile.frame===id;
+    const b = document.createElement('button');
+    b.className='shop-item'; b.setAttribute('aria-pressed', String(active));
+    b.innerHTML = `<span class="frame-demo ${f.cls}">${S.profile.avatarType==='image'?'🧵':(S.profile.avatarValue||'🧵')}</span>
+      <strong>${f.name}</strong>
+      <span class="${owned?'owned':'price'}">${active?'Em uso ✔':owned?'Usar esta':'🪙 '+f.price}</span>`;
+    b.addEventListener('click', ()=>{
+      if (!owned){
+        if (S.stats.coins < f.price){ showSticker('🪙',`Faltam ${f.price-S.stats.coins} moedas`,'linear-gradient(135deg,#d97706,#e11d48)'); return; }
+        S.stats.coins -= f.price; S.owned.frames.push(id);
+        showSticker('🖼️','Moldura desbloqueada!'); AudioFX.play('coin'); buzz(60);
+      }
+      S.profile.frame = id; saveState(); buildShop(); syncLobby();
+    });
+    framesEl.appendChild(b);
+  }
+}
+
+/* ---------- Fluxo da partida ---------- */
+function matchSettingsFor(mode){
+  const lvl = levelInfo().cur;
+  if (mode==='daily') return {garments:['sweater','pants','vest','dress','tshirt','shorts','hat'],
+    rotations:[0,90,180,270], half:false, theme:S.config.theme, targetScore:5, totalRounds:5};
+  return {garments:[...S.config.garments], rotations:[...lvl.rotations], half:lvl.half,
+    theme:S.config.theme, targetScore:S.config.targetScore,
+    totalRounds: mode==='solo' ? 10 : Infinity};
+}
+function startMatch(mode, remoteCfg=null){
+  clearTimers();
+  const cfg = remoteCfg || matchSettingsFor(mode);
+  match.mode = mode; match.active = true; match.paused = false;
+  match.scoreMe = 0; match.scoreOpp = 0; match.coinsEarned = 0; match.history = [];
+  match.garments = cfg.garments.filter(g=>GARMENTS[g]);
+  match.rotations = cfg.rotations; match.half = !!cfg.half;
+  match.theme = THEMES[cfg.theme] ? cfg.theme : 'classico';
+  match.targetScore = cfg.targetScore || 5;
+  match.totalRounds = cfg.totalRounds || (mode==='solo'?10:mode==='daily'?5:Infinity);
+  match.dailyDate = todayKey();
+  match.totalStart = performance.now();
+  $('screen-lobby').classList.add('hidden');
+  $('modal-summary').classList.add('hidden');
+  $('screen-game').classList.remove('hidden');
+  $('tutorial-card').classList.add('hidden');
+  $('opp-bar-wrap').classList.remove('hidden');
+  $('screen-game').classList.remove('with-tutorial');
+  buildGarmentStrip();
+  if (mode==='daily'){
+    startRoundWithSeed(hashSeed('desafio-'+match.dailyDate+'-1'), 1);
+  } else if (mode==='p2p' && remoteCfg){
+    startRoundWithSeed(remoteCfg.seed, 1, remoteCfg.roundId);
+  } else {
+    const seed = Math.floor(Math.random()*1e9);
+    if (mode==='p2p' && p2p.isHost) p2pSend({type:'start', seed, roundId:1, cfg:publicCfg(cfg)});
+    startRoundWithSeed(seed, 1, 1);
+  }
+  updateHUD();
+}
+function publicCfg(cfg){
+  return {garments:cfg.garments, rotations:cfg.rotations, half:cfg.half,
+          theme:cfg.theme, targetScore:cfg.targetScore, totalRounds:0};
+}
+function startRoundWithSeed(seed, roundNum, roundId=null){
+  match.round = roundNum;
+  match.roundId = roundId ?? roundNum;
+  match.locked = false; match.decided = false; match.errors = 0;
+  match.hintStage = 0; match.hintPaid = false; match.frozenUntil = 0;
+  match.paused = false;
+  $('hint-overlay').classList.add('hidden');
+  $('hint-region').classList.add('hidden');
+  $('freeze-pill').classList.add('hidden');
+  $('bell-freeze').classList.add('hidden');
+  $('btn-bell').classList.remove('frozen');
+  $('active-stencil-wrapper').classList.remove('frozen');
+  document.querySelectorAll('.garment-btn').forEach(b=>b.classList.remove('hint-glow'));
+
+  const {board, rand} = generateBoard(seed);
+  match.boardData = board;
+  const step = match.half ? 0.5 : 1;
+  const pos = () => Math.floor(rand() * (4/step + 1)) * step;
+  match.target = {
+    stencil: match.garments[Math.floor(rand()*match.garments.length)],
+    row: pos(), col: pos(),
+    rotation: match.rotations[Math.floor(rand()*match.rotations.length)]
+  };
+  /* jogador começa longe da resposta, nunca já acertando */
+  let guard = 0;
+  do {
+    match.player = {
+      stencil: match.garments[Math.floor(rand()*match.garments.length)],
+      row: Math.floor(rand()*5), col: Math.floor(rand()*5), rotation: 0
+    };
+    guard++;
+  } while (guard < 40 && isCorrect());
+  match.roundStart = performance.now();
+  renderBoard(); renderTarget(); renderStencil(); updateHUD();
+  startClockLoop();
+  if (match.mode==='bot') startBot();
+  else { $('opp-bar-fill').style.width = match.mode==='p2p' ? '100%' : '0%'; }
+}
+function isCorrect(p = match.player){
+  return p.stencil===match.target.stencil && p.row===match.target.row &&
+         p.col===match.target.col && p.rotation===match.target.rotation;
+}
+function renderBoard(){
+  $('board-svg').innerHTML = boardSVG(match.boardData, match.theme, S.config.showGrid);
+}
+function renderTarget(){
+  const colors = THEMES[match.theme].colors;
+  const {stencil,row,col,rotation} = match.target;
+  const r0 = Math.floor(row), c0 = Math.floor(col);
+  let sub='';
+  for (let dr=0;dr<3;dr++) for (let dc=0;dc<3;dc++){
+    const rr=r0+dr, cc=c0+dc;
+    if (rr<6 && cc<6) sub += tileSVG(match.boardData[rr][cc], dc*100, dr*100, 100, colors);
+  }
+  const offX = (col-c0)*100, offY = (row-r0)*100;
+  $('target-svg').innerHTML = `
+    <defs><clipPath id="t-clip"><path d="${GARMENTS[stencil].path}"/></clipPath></defs>
+    <rect x="2" y="2" width="196" height="196" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
+    <g clip-path="url(#t-clip)"><g transform="rotate(${-rotation} 100 100) translate(${-offX} ${-offY})">${sub}</g></g>
+    <path d="${GARMENTS[stencil].path}" fill="none" stroke="rgba(15,23,42,.35)" stroke-width="3.5" stroke-linejoin="round"/>`;
+  $('target-garment-label').textContent = GARMENTS[stencil].name;
+  const box = $('target-card-box');
+  box.classList.remove('card-pop'); void box.offsetWidth; box.classList.add('card-pop');
+}
+function buildGarmentStrip(){
+  const strip = $('garment-strip'); strip.innerHTML='';
+  match.garments.forEach((id, i) => {
+    const b = document.createElement('button');
+    b.className='garment-btn'; b.dataset.stencil=id;
+    b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label', `Molde ${GARMENTS[id].name} (tecla ${i+1})`);
+    b.innerHTML = garmentIconSVG(id) + `<span>${GARMENTS[id].name}</span>`;
+    b.addEventListener('click', ()=>pickGarment(id));
+    strip.appendChild(b);
+  });
+}
+function renderStencil(){
+  $('active-stencil-svg').innerHTML = stencilPlateSVG(match.player.stencil, S.config.plate);
+  updateStencilTransform();
+  document.querySelectorAll('.garment-btn').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.stencil === match.player.stencil)));
+}
+function updateStencilTransform(){
+  $('active-stencil-wrapper').style.transform =
+    `translate(${match.player.col*50}%, ${match.player.row*50}%)`;
+  $('active-stencil-inner').style.transform = `rotate(${match.player.rotation}deg)`;
+}
+function updateHUD(){
+  $('game-score-me').textContent = match.scoreMe;
+  $('game-score-opp').textContent = match.scoreOpp;
+  $('score-me-name').textContent = playerName();
+  $('score-opp-name').textContent = oppName();
+  $('game-target-cap').textContent =
+    (match.mode==='solo'||match.mode==='daily') ? `/${match.totalRounds} rodadas` : `/${match.targetScore}`;
+  $('game-status-text').textContent =
+    `Rodada ${match.round}` + (match.mode==='p2p' && p2p.pingMs ? ` · ${p2p.pingMs}ms` : '');
+  $('game-coins').textContent = S.stats.coins;
+  $('hint-label').textContent = match.mode==='p2p' ? '—' : (match.hintPaid ? '›' : HINT_COST);
+  $('btn-hint').disabled = match.mode==='p2p' || match.mode==='tutorial';
+  $('btn-hint').title = match.mode==='p2p' ? 'Dica desativada no duelo P2P, para ser justo' : 'Dica em etapas';
+  $('total-clock-pill').classList.toggle('hidden', !(match.mode==='solo'||match.mode==='daily'));
+  const bot = BOTS[S.config.difficulty];
+  $('opp-bar-name').textContent =
+    match.mode==='bot' ? `${bot.icon} ${bot.name} procurando…`
+    : match.mode==='p2p' ? `⚡ ${p2p.oppName||'Oponente'} procurando…`
+    : match.mode==='daily' ? '📅 Desafio do dia — sem oponente, só o relógio'
+    : match.mode==='tutorial' ? '🎓 Tutorial guiado'
+    : '⏱️ Contrarrelógio — 10 rodadas no menor tempo';
+  if (match.mode!=='bot') $('opp-bar-time').textContent='';
+}
+function startClockLoop(){
+  if (match.raf) cancelAnimationFrame(match.raf);
+  const tick = () => {
+    if (!match.active) return;
+    const now = performance.now();
+    if (!match.paused){
+      $('round-clock').textContent = fmtS(now - match.roundStart);
+      if (match.mode==='solo'||match.mode==='daily')
+        $('total-clock').textContent = fmtS(now - match.totalStart);
+      if (match.mode==='bot' && !match.locked){
+        const left = match.botDeadline - now;
+        $('opp-bar-fill').style.width = clamp((left/match.botTotal)*100,0,100) + '%';
+        $('opp-bar-time').textContent = left>0 ? fmtS(left) : '';
+        if (left<=0){ onRoundLose(`${BOTS[S.config.difficulty].icon} ${BOTS[S.config.difficulty].name} achou primeiro!`); return; }
+      }
+      if (match.frozenUntil > now){
+        const left = ((match.frozenUntil-now)/1000).toFixed(1).replace('.',',');
+        $('bell-freeze').textContent = left;
+        $('freeze-count').textContent = left + 's';
+      }
+    }
+    match.raf = requestAnimationFrame(tick);
+  };
+  match.raf = requestAnimationFrame(tick);
+}
+function startBot(){
+  const bot = BOTS[S.config.difficulty];
+  match.botTotal = bot.min + Math.random()*(bot.max-bot.min);
+  match.botDeadline = performance.now() + match.botTotal;
+  $('opp-bar-fill').style.width = '100%';
+}
+function pickGarment(id){
+  if (!match.active || match.locked || isFrozen()) return;
+  match.player.stencil = id;
+  renderStencil(); AudioFX.play('snap');
+  tutorialCheck();
+}
+function rotateStencil(){
+  if (!match.active || match.locked || isFrozen()) return;
+  match.player.rotation = (match.player.rotation + 90) % 360;
+  updateStencilTransform(); AudioFX.play('rotate'); buzz(15);
+  tutorialCheck();
+}
+const isFrozen = () => performance.now() < match.frozenUntil;
+
+function awardRound(elapsed){
+  const speedBonus = elapsed < 4000 ? 8 : elapsed < 7000 ? 4 : 0;
+  const streakBonus = Math.min(S.stats.streak, 5) * 2;
+  const total = 12 + speedBonus + streakBonus;
+  S.stats.coins += total; match.coinsEarned += total;
+  return {total, speedBonus, streakBonus};
+}
+function onRoundWin(source='bell'){
+  if (match.decided) return;
+  match.decided = true; match.locked = true;
+  const elapsed = performance.now() - match.roundStart;
+  match.scoreMe += 1;
+  S.stats.streak += 1;
+  S.stats.bestStreak = Math.max(S.stats.bestStreak, S.stats.streak);
+  S.stats.totalCorrect += 1;
+  if (!S.stats.bestRoundMs || elapsed < S.stats.bestRoundMs) S.stats.bestRoundMs = Math.round(elapsed);
+  const award = match.mode==='tutorial' ? {total:0} : awardRound(elapsed);
+  match.history.push({round:match.round, result:'win', ms:Math.round(elapsed), coins:award.total});
+  saveState(); updateHUD();
+  AudioFX.play('bell'); buzz([40,40,80]); launchConfetti();
+  showSticker('🎉', award.total ? `CRAVOU! +${award.total} 🪙` : 'CRAVOU!');
+  if (match.mode==='tutorial'){ later(finishTutorial, 1300); return; }
+  later(advanceAfterRound, 1250);
+}
+function onRoundLose(msg){
+  if (match.decided) return;
+  match.decided = true; match.locked = true;
+  const elapsed = performance.now() - match.roundStart;
+  match.scoreOpp += 1;
+  S.stats.streak = 0;
+  match.history.push({round:match.round, result:'lose', ms:Math.round(elapsed), coins:0});
+  saveState(); updateHUD();
+  AudioFX.play('error'); buzz(120);
+  showSticker('😅', msg || 'Passou perto!', 'linear-gradient(135deg,#e11d48,#f97316)');
+  showExactHint();
+  later(advanceAfterRound, 1700);
+}
+function showExactHint(){
+  const o = $('hint-overlay');
+  o.style.left = (match.target.col * 100/6) + '%';
+  o.style.top = (match.target.row * 100/6) + '%';
+  o.classList.remove('hidden');
+}
+function advanceAfterRound(){
+  if (!match.active) return;
+  if (match.mode==='solo' || match.mode==='daily'){
+    if (match.round >= match.totalRounds){ showSummary(); return; }
+    const next = match.round + 1;
+    const seed = match.mode==='daily'
+      ? hashSeed('desafio-'+match.dailyDate+'-'+next)
+      : Math.floor(Math.random()*1e9);
+    startRoundWithSeed(seed, next);
+    return;
+  }
+  if (match.scoreMe >= match.targetScore || match.scoreOpp >= match.targetScore){
+    showSummary(); return;
+  }
+  if (match.mode==='p2p'){
+    if (p2p.isHost){
+      const seed = Math.floor(Math.random()*1e9), next = match.round+1;
+      p2pSend({type:'round', seed, round:next, roundId:next});
+      startRoundWithSeed(seed, next, next);
+    }
+    /* convidado aguarda a mensagem 'round' do anfitrião */
+    return;
+  }
+  startRoundWithSeed(Math.floor(Math.random()*1e9), match.round+1);
+}
+function claimBell(){
+  if (!match.active || match.locked || match.paused) return;
+  if (isFrozen()){ buzz(30); return; }
+  const bell = $('btn-bell');
+  bell.classList.add('pressed');
+  setTimeout(()=>bell.classList.remove('pressed'), 130);
+  if (match.mode==='tutorial' && match.tutorialStep < 4){
+    showSticker('🎓','Siga o passo do tutorial','linear-gradient(135deg,#0284c7,#6366f1)');
+    return;
+  }
+  if (isCorrect()){
+    if (match.mode==='p2p'){
+      if (p2p.isHost){
+        p2pSend({type:'verdict', roundId:match.roundId, winner:'host'});
+        onRoundWin();
+      } else {
+        match.locked = true;
+        showSticker('⏳','Conferindo com o anfitrião…','linear-gradient(135deg,#0284c7,#6366f1)');
+        p2pSend({type:'claim', roundId:match.roundId, stencil:match.player.stencil,
+                 row:match.player.row, col:match.player.col, rotation:match.player.rotation});
+        later(()=>{ if (match.active && !match.decided && match.locked){
+          match.locked=false;
+          showSticker('⚠️','Sem resposta do anfitrião','linear-gradient(135deg,#d97706,#e11d48)');
+        }}, 6000);
+      }
+    } else onRoundWin();
+    return;
+  }
+  /* campainha errada: congela 1,5s */
+  match.errors += 1;
+  S.stats.streak = 0; saveState();
+  match.frozenUntil = performance.now() + FREEZE_MS;
+  bell.classList.add('frozen','animate-shake');
+  $('active-stencil-wrapper').classList.add('frozen');
+  $('bell-freeze').classList.remove('hidden');
+  $('freeze-pill').classList.remove('hidden');
+  AudioFX.play('error'); buzz([70,40,70]);
+  let msg = 'OPSS! Congelado por 1,5s';
+  if (match.errors >= 2){
+    const wrong = [];
+    if (match.player.stencil !== match.target.stencil) wrong.push('a peça');
+    if (match.player.row !== match.target.row || match.player.col !== match.target.col) wrong.push('o lugar');
+    if (match.player.rotation !== match.target.rotation) wrong.push('o giro');
+    msg = 'Confira ' + wrong.join(' e ');
+  }
+  showSticker('❄️', msg, 'linear-gradient(135deg,#d97706,#e11d48)');
+  later(()=>{
+    bell.classList.remove('frozen','animate-shake');
+    $('active-stencil-wrapper').classList.remove('frozen');
+    $('bell-freeze').classList.add('hidden');
+    $('freeze-pill').classList.add('hidden');
+  }, FREEZE_MS);
+}
+function useHint(){
+  if (!match.active || match.locked || match.paused) return;
+  if (match.mode==='p2p' || match.mode==='tutorial') return;
+  if (match.hintStage >= 3){
+    showSticker('💡','Dica completa já mostrada','linear-gradient(135deg,#0284c7,#6366f1)');
+    return;
+  }
+  if (!match.hintPaid){
+    if (S.stats.coins < HINT_COST){
+      showSticker('🪙',`Precisa de ${HINT_COST} moedas`,'linear-gradient(135deg,#d97706,#e11d48)');
+      return;
+    }
+    S.stats.coins -= HINT_COST; match.hintPaid = true; saveState();
+  }
+  match.hintStage += 1;
+  AudioFX.play('rotate'); updateHUD();
+  if (match.hintStage === 1){
+    document.querySelectorAll('.garment-btn').forEach(b =>
+      b.classList.toggle('hint-glow', b.dataset.stencil === match.target.stencil));
+    showSticker('💡',`A peça é: ${GARMENTS[match.target.stencil].name}`,'linear-gradient(135deg,#0284c7,#6366f1)');
+  } else if (match.hintStage === 2){
+    const region = $('hint-region');
+    region.style.left = (match.target.col >= 2.5 ? 50 : 0) + '%';
+    region.style.top = (match.target.row >= 2.5 ? 50 : 0) + '%';
+    region.classList.remove('hidden');
+    showSticker('💡','Está nesta região do tecido','linear-gradient(135deg,#0284c7,#6366f1)');
+  } else {
+    $('hint-region').classList.add('hidden');
+    showExactHint();
+    showSticker('💡','É exatamente aqui — confira o giro!','linear-gradient(135deg,#0284c7,#6366f1)');
+  }
+}
+
+/* ---------- Resumo e compartilhamento ---------- */
+let lastSummaryText = '';
+function showSummary(){
+  match.active = false; clearTimers();
+  const totalMs = performance.now() - match.totalStart;
+  const wins = match.history.filter(h=>h.result==='win');
+  const avg = wins.length ? wins.reduce((a,h)=>a+h.ms,0)/wins.length : 0;
+  let title, emoji, subtitle, cells = [];
+  if (match.mode==='solo'){
+    const prevBest = S.stats.solo.bestTotalMs;
+    const isRecord = !prevBest || totalMs < prevBest;
+    if (isRecord) S.stats.solo.bestTotalMs = Math.round(totalMs);
+    S.stats.solo.completions += 1;
+    emoji = isRecord ? '🏆' : '⏱️';
+    title = isRecord ? 'Novo recorde!' : 'Contrarrelógio completo!';
+    subtitle = `10 rodadas em ${fmtS(totalMs)}${prevBest && !isRecord ? ' · recorde: ' + fmtS(prevBest) : ''}`;
+    cells = [['Tempo total', fmtS(totalMs)],['Média por rodada', fmtS(avg)],
+             ['Moedas ganhas','+'+match.coinsEarned],['Sequência atual', S.stats.streak]];
+    lastSummaryText = `⏱️ ESTILO RUSH: Duel — contrarrelógio de 10 rodadas em ${fmtS(totalMs)}! 🪙 +${match.coinsEarned}`;
+  } else if (match.mode==='daily'){
+    const firstToday = S.stats.daily.lastDate !== match.dailyDate;
+    if (firstToday){
+      S.stats.daily.lastDate = match.dailyDate;
+      S.stats.daily.completions += 1;
+      S.stats.coins += 30; match.coinsEarned += 30;
+    }
+    if (!S.stats.daily.bestMs || totalMs < S.stats.daily.bestMs) S.stats.daily.bestMs = Math.round(totalMs);
+    emoji='📅'; title='Desafio do dia feito!';
+    subtitle = `${match.dailyDate.split('-').reverse().join('/')} · 5 rodadas em ${fmtS(totalMs)}${firstToday?' · bônus de +30 🪙':''}`;
+    cells = [['Tempo total', fmtS(totalMs)],['Média por rodada', fmtS(avg)],
+             ['Moedas ganhas','+'+match.coinsEarned],['Melhor tempo', fmtS(S.stats.daily.bestMs)]];
+    const marks = match.history.map(h=>h.result==='win'?'🟩':'🟥').join('');
+    lastSummaryText = `📅 ESTILO RUSH: Duel — desafio de ${match.dailyDate.split('-').reverse().join('/')}: ${marks} em ${fmtS(totalMs)}!`;
+  } else {
+    const won = match.scoreMe > match.scoreOpp;
+    if (match.mode==='bot'){ won ? S.stats.bot.wins++ : S.stats.bot.losses++; }
+    if (match.mode==='p2p'){ won ? S.stats.p2p.wins++ : S.stats.p2p.losses++; }
+    emoji = won ? '🏆' : '😅';
+    title = won ? 'Vitória!' : 'Fim de jogo!';
+    subtitle = won ? `Você venceu ${oppName()} e dominou o ateliê!` : `${oppName()} levou essa. Revanche?`;
+    cells = [['Placar final', `${match.scoreMe} × ${match.scoreOpp}`],
+             ['Velocidade média', wins.length ? fmtS(avg) : '--'],
+             ['Moedas ganhas','+'+match.coinsEarned],
+             ['Melhor sequência', S.stats.bestStreak]];
+    lastSummaryText = `${won?'🏆':'😅'} ESTILO RUSH: Duel — ${playerName()} ${match.scoreMe} × ${match.scoreOpp} ${oppName()}!`;
+    if (won){ AudioFX.play('fanfare'); launchConfetti(); }
+  }
+  saveState();
+  $('summary-emoji').textContent = emoji;
+  $('summary-title').textContent = title;
+  $('summary-subtitle').textContent = subtitle;
+  $('summary-grid').innerHTML = cells.map(([k,v]) =>
+    `<div class="summary-cell"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
+  $('summary-history').innerHTML = match.history.map(h =>
+    `<div><span>Rodada ${h.round} ${h.result==='win'?'🟩 acertou':'🟥 oponente'}</span><span>${fmtS(h.ms)}${h.coins?' · +'+h.coins+' 🪙':''}</span></div>`).join('')
+    || '<div><span>Sem rodadas registradas</span></div>';
+  $('btn-rematch').textContent = match.mode==='p2p' ? '↻ Revanche (os dois prontos)' : '↻ Jogar de novo';
+  $('modal-summary').classList.remove('hidden');
+  syncLobby();
+}
+async function shareText(text, title='ESTILO RUSH: Duel'){
+  try{
+    if (navigator.share){ await navigator.share({title, text}); return true; }
+    throw new Error('sem share');
+  }catch(e){
+    try{
+      await navigator.clipboard.writeText(text);
+      showSticker('📋','Resultado copiado!','linear-gradient(135deg,#0284c7,#6366f1)');
+      return true;
+    }catch(e2){
+      showSticker('⚠️','Não consegui compartilhar daqui','linear-gradient(135deg,#d97706,#e11d48)');
+      return false;
+    }
+  }
+}
+function leaveToLobby(notifyPeer=true){
+  const wasP2P = match.mode==='p2p' || (p2p.conn && p2p.conn.open);
+  clearTimers();
+  match.active = false; match.paused = false;
+  $('modal-summary').classList.add('hidden');
+  $('modal-confirm').classList.add('hidden');
+  $('screen-game').classList.add('hidden');
+  $('screen-lobby').classList.remove('hidden');
+  if (wasP2P && notifyPeer) p2pLeave(true);
+  syncLobby();
+}
+
+/* ---------- Arrastar, tocar e teclado ---------- */
+(function setupDrag(){
+  const stage = $('board-stage'), wrap = $('active-stencil-wrapper');
+  let dragging = false, dragOffsetX = 0, dragOffsetY = 0;
+  const snap = (clientX, clientY) => {
+    const rect = stage.getBoundingClientRect(), cell = rect.width/6;
+    const step = match.half ? 0.5 : 1;
+    const col = clamp(Math.round(((clientX-rect.left)/cell - 1)/step)*step, 0, 4);
+    const row = clamp(Math.round(((clientY-rect.top)/cell - 1)/step)*step, 0, 4);
+    if (col!==match.player.col || row!==match.player.row){
+      match.player.col = col; match.player.row = row;
+      updateStencilTransform(); AudioFX.play('snap');
+      tutorialCheck();
+    }
+  };
+  wrap.addEventListener('pointerdown', (e)=>{
+    if (!match.active || match.locked || match.paused || isFrozen()) return;
+    e.preventDefault();
+    dragging = true;
+    const rect = stage.getBoundingClientRect(), w = rect.width/3;
+    dragOffsetX = e.clientX - rect.left - match.player.col*(rect.width/6);
+    dragOffsetY = e.clientY - rect.top - match.player.row*(rect.height/6);
+    wrap.classList.add('dragging');
+    try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
+    void w;
+  });
+  wrap.addEventListener('pointermove', (e)=>{
+    if (!dragging) return;
+    e.preventDefault();
+    const rect = stage.getBoundingClientRect(), w = rect.width/3;
+    const x = clamp(e.clientX - rect.left - dragOffsetX, 0, rect.width - w);
+    const y = clamp(e.clientY - rect.top - dragOffsetY, 0, rect.height - w);
+    wrap.style.transform = `translate(${x}px, ${y}px)`;
+  });
+  const endDrag = (e)=>{
+    if (!dragging) return;
+    dragging = false;
+    wrap.classList.remove('dragging');
+    try{ wrap.releasePointerCapture(e.pointerId); }catch(err){}
+    const rect = stage.getBoundingClientRect(), cell = rect.width/6;
+    const step = match.half ? 0.5 : 1;
+    match.player.col = clamp(Math.round(((e.clientX-rect.left-dragOffsetX)/cell)/step)*step, 0, 4);
+    match.player.row = clamp(Math.round(((e.clientY-rect.top-dragOffsetY)/cell)/step)*step, 0, 4);
+    updateStencilTransform(); AudioFX.play('snap'); buzz(12);
+    tutorialCheck();
+  };
+  wrap.addEventListener('pointerup', endDrag);
+  wrap.addEventListener('pointercancel', ()=>{
+    dragging = false; wrap.classList.remove('dragging'); updateStencilTransform();
+  });
+  stage.addEventListener('pointerdown', (e)=>{
+    if (!match.active || match.locked || match.paused || isFrozen() || dragging) return;
+    if (e.target === wrap || wrap.contains(e.target)) return;
+    snap(e.clientX, e.clientY);
+  });
+})();
+document.addEventListener('keydown', (e)=>{
+  const tag = (e.target.tagName||'').toLowerCase();
+  if (tag==='input' || tag==='textarea') return;
+  if (e.key === 'Escape'){
+    document.querySelectorAll('.modal:not(.hidden)').forEach(m=>{
+      if (m.id !== 'modal-summary') m.classList.add('hidden');
+    });
+    stopCamera();
+    return;
+  }
+  if (!match.active || $('screen-game').classList.contains('hidden')) return;
+  const step = match.half ? 0.5 : 1;
+  const move = (dc, dr)=>{
+    if (match.locked || match.paused || isFrozen()) return;
+    match.player.col = clamp(match.player.col + dc*step, 0, 4);
+    match.player.row = clamp(match.player.row + dr*step, 0, 4);
+    updateStencilTransform(); AudioFX.play('snap'); tutorialCheck();
+  };
+  const k = e.key.toLowerCase();
+  if (e.code==='Space'){ e.preventDefault(); if (!e.repeat) claimBell(); }
+  else if (e.key==='ArrowLeft' || k==='a'){ e.preventDefault(); move(-1,0); }
+  else if (e.key==='ArrowRight' || k==='d'){ e.preventDefault(); move(1,0); }
+  else if (e.key==='ArrowUp' || k==='w'){ e.preventDefault(); move(0,-1); }
+  else if (e.key==='ArrowDown' || k==='s'){ e.preventDefault(); move(0,1); }
+  else if (k==='r'){ rotateStencil(); }
+  else if (/^[1-7]$/.test(k)){
+    const id = match.garments[Number(k)-1];
+    if (id) pickGarment(id);
+  }
+});
+
+/* ---------- Pausa ao trocar de app ---------- */
+document.addEventListener('visibilitychange', ()=>{
+  if (!match.active || match.mode==='p2p' || match.locked) return;
+  if (document.hidden && !match.paused){
+    match.paused = true; match.pausedAt = performance.now();
+    $('confirm-title').textContent = 'Jogo pausado';
+    $('confirm-text').textContent = 'Você trocou de aplicativo, então o relógio parou. Volte quando estiver pronto — sem pressa.';
+    $('btn-confirm-yes').textContent = 'Sair para o lobby';
+    $('btn-confirm-no').textContent = 'Continuar jogando';
+    $('modal-confirm').classList.remove('hidden');
+  }
+});
+function resumeFromPause(){
+  if (match.paused){
+    const delta = performance.now() - match.pausedAt;
+    match.roundStart += delta; match.totalStart += delta;
+    if (match.mode==='bot') match.botDeadline += delta;
+    if (match.frozenUntil) match.frozenUntil += delta;
+    match.paused = false;
+  }
+  $('modal-confirm').classList.add('hidden');
+}
+
+/* ---------- Tutorial jogável ---------- */
+const TUTORIAL_STEPS = [
+  'A carta-objetivo pede um <strong>suéter</strong>. Toque no molde <strong>Suéter</strong> na fileira de peças.',
+  'Agora <strong>arraste o molde</strong> (ou toque numa casa do tabuleiro) até o recorte ficar igual ao da carta.',
+  'O recorte está deitado: toque em <strong>Girar</strong> até a peça ficar na mesma posição da carta.',
+  'Peça, lugar e giro certos? <strong>Bata a campainha!</strong> 🔔'
+];
+function startTutorial(){
+  clearTimers();
+  match.mode='tutorial'; match.active=true; match.paused=false;
+  match.scoreMe=0; match.scoreOpp=0; match.coinsEarned=0; match.history=[];
+  match.garments=['sweater','pants','vest']; match.rotations=[0,90,180,270];
+  match.half=false; match.theme=S.config.theme; match.targetScore=1; match.totalRounds=1;
+  match.totalStart=performance.now();
+  $('screen-lobby').classList.add('hidden');
+  $('modal-howto').classList.add('hidden');
+  $('modal-summary').classList.add('hidden');
+  $('screen-game').classList.remove('hidden');
+  buildGarmentStrip();
+  const {board} = generateBoard(hashSeed('tutorial-estilo-rush'));
+  match.boardData = board;
+  match.round=1; match.roundId=1; match.locked=false; match.decided=false;
+  match.errors=0; match.hintStage=0; match.hintPaid=false; match.frozenUntil=0;
+  match.target={stencil:'sweater', row:1, col:3, rotation:90};
+  match.player={stencil:'pants', row:3, col:0, rotation:0};
+  match.roundStart=performance.now();
+  match.tutorialStep=1;
+  renderBoard(); renderTarget(); renderStencil(); updateHUD(); startClockLoop();
+  $('opp-bar-fill').style.width='0%';
+  $('tutorial-card').classList.remove('hidden');
+  $('opp-bar-wrap').classList.add('hidden');
+  $('screen-game').classList.add('with-tutorial');
+  showTutorialStep();
+}
+function showTutorialStep(){
+  const step = match.tutorialStep;
+  $('tutorial-step').textContent = `Passo ${step} de 4`;
+  $('tutorial-text').innerHTML = TUTORIAL_STEPS[step-1];
+  document.querySelectorAll('.highlight-ring').forEach(el=>el.classList.remove('highlight-ring'));
+  if (step===1){
+    document.querySelector('.garment-btn[data-stencil="sweater"]')?.classList.add('highlight-ring');
+  } else if (step===2){
+    $('active-stencil-wrapper').classList.add('highlight-ring');
+  } else if (step===3){
+    $('btn-rotate').classList.add('highlight-ring');
+  } else if (step===4){
+    $('btn-bell').classList.add('highlight-ring');
+  }
+}
+function tutorialCheck(){
+  if (match.mode!=='tutorial' || !match.active) return;
+  const p=match.player, t=match.target;
+  if (match.tutorialStep===1 && p.stencil===t.stencil){ match.tutorialStep=2; AudioFX.play('coin'); }
+  else if (match.tutorialStep===2 && p.row===t.row && p.col===t.col){ match.tutorialStep=3; AudioFX.play('coin'); }
+  else if (match.tutorialStep===3 && p.rotation===t.rotation && p.row===t.row && p.col===t.col && p.stencil===t.stencil){
+    match.tutorialStep=4; AudioFX.play('coin');
+  } else return;
+  showTutorialStep();
+}
+function finishTutorial(){
+  match.active=false; clearTimers();
+  S.stats.tutorialDone = true; saveState();
+  $('tutorial-card').classList.add('hidden');
+  document.querySelectorAll('.highlight-ring').forEach(el=>el.classList.remove('highlight-ring'));
+  showSticker('🎓','Tutorial completo! Você já sabe jogar.');
+  later(()=>leaveToLobby(false), 900);
+}
+
+/* ---------- P2P (PeerJS sob demanda, estados honestos) ---------- */
+const p2p = {
+  peer:null, conn:null, roomCode:null, isHost:false,
+  oppName:'', oppProfile:null, meReady:false, oppReady:false,
+  pingMs:null, pingTimer:null, creating:false, joining:false
+};
+let peerJsPromise = null;
+function loadPeerJS(){
+  if (window.Peer) return Promise.resolve();
+  if (peerJsPromise) return peerJsPromise;
+  peerJsPromise = new Promise((resolve, reject)=>{
+    const s = document.createElement('script');
+    s.src = 'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js';
+    const timer = setTimeout(()=>{ s.remove(); peerJsPromise=null; reject(new Error('timeout')); }, 12000);
+    s.onload = ()=>{ clearTimeout(timer); window.Peer ? resolve() : reject(new Error('sem Peer')); };
+    s.onerror = ()=>{ clearTimeout(timer); peerJsPromise=null; reject(new Error('rede')); };
+    document.head.appendChild(s);
+  });
+  return peerJsPromise;
+}
+function p2pStatus(text, kind=''){
+  const el = $('p2p-status');
+  el.textContent = text;
+  el.className = 'p2p-status' + (kind ? ' '+kind : '');
+}
+function p2pSend(data){
+  try{ if (p2p.conn && p2p.conn.open) p2p.conn.send(data); }catch(e){}
+}
+function myPublicProfile(){
+  return {name:playerName(), avatarType:S.profile.avatarType==='image'?'icon':S.profile.avatarType,
+          avatarValue:S.profile.avatarType==='image'?'🧵':S.profile.avatarValue, frame:S.profile.frame};
+}
+function syncP2PPlayers(){
+  const connected = !!(p2p.conn && p2p.conn.open);
+  $('p2p-players').classList.toggle('hidden', !connected && !p2p.roomCode);
+  $('p2p-players').style.display = (!connected && !p2p.roomCode) ? 'none' : 'flex';
+  renderAvatarInto($('p2p-me-avatar'), S.profile);
+  $('p2p-me-name').textContent = playerName() + (p2p.isHost ? ' (anfitrião)' : '');
+  $('p2p-me-ready').textContent = p2p.meReady ? 'pronto ✔' : 'aguardando';
+  $('p2p-me-ready').classList.toggle('on', p2p.meReady);
+  if (p2p.oppProfile) renderAvatarInto($('p2p-opp-avatar'), p2p.oppProfile);
+  $('p2p-opp-name').textContent = p2p.oppName || 'Aguardando oponente…';
+  $('p2p-opp-ready').textContent = p2p.oppReady ? 'pronto ✔' : 'aguardando';
+  $('p2p-opp-ready').classList.toggle('on', p2p.oppReady);
+  syncLobby();
+}
+function randomCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+async function createRoom(attempt=1){
+  if (p2p.creating) return;
+  p2p.creating = true;
+  p2pLeave(false);
+  p2p.isHost = true; p2p.meReady=false; p2p.oppReady=false; p2p.oppName=''; p2p.oppProfile=null;
+  $('created-room-box').classList.add('hidden');
+  p2pStatus('Abrindo a sala… o código aparece quando ela estiver pronta.');
+  try{ await loadPeerJS(); }
+  catch(e){
+    p2p.creating=false;
+    p2pStatus('Não consegui carregar o modo P2P (sem internet?). Confira a conexão e toque em Criar sala de novo.','err');
+    return;
+  }
+  const code = randomCode();
+  const peer = new Peer('estilo-rush-' + code);
+  p2p.peer = peer;
+  const openTimeout = setTimeout(()=>{
+    if (p2p.peer===peer && !p2p.roomCode){
+      p2p.creating=false;
+      p2pStatus('A sala demorou demais para abrir. Toque em Criar sala para tentar de novo.','err');
+      try{ peer.destroy(); }catch(e){}
+    }
+  }, 15000);
+  peer.on('open', ()=>{
+    clearTimeout(openTimeout);
+    p2p.creating=false; p2p.roomCode=code;
+    $('room-code-display').textContent = code;
+    $('created-room-box').classList.remove('hidden');
+    p2pStatus(`Sala ${code} aberta ✔ Compartilhe o código ou o convite e aguarde o oponente entrar.`, 'ok');
+    syncP2PPlayers();
+  });
+  peer.on('connection', (conn)=>setupConn(conn));
+  peer.on('error', (err)=>{
+    clearTimeout(openTimeout); p2p.creating=false;
+    if (err && err.type==='unavailable-id' && attempt<4){ createRoom(attempt+1); return; }
+    p2pStatus('Erro ao abrir a sala (' + ((err&&err.type)||'rede') + '). Toque em Criar sala para tentar de novo.','err');
+  });
+}
+async function joinRoom(code){
+  code = (code||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if (code.length!==4){
+    p2pStatus('Digite o código de 4 caracteres da sala do seu amigo.','err');
+    $('input-room-code').focus();
+    return;
+  }
+  if (p2p.joining) return;
+  p2p.joining = true;
+  p2pLeave(false);
+  p2p.isHost=false; p2p.meReady=false; p2p.oppReady=false; p2p.oppName=''; p2p.oppProfile=null;
+  p2pStatus(`Procurando a sala ${code}…`);
+  try{ await loadPeerJS(); }
+  catch(e){
+    p2p.joining=false;
+    p2pStatus('Não consegui carregar o modo P2P (sem internet?). Confira a conexão e tente de novo.','err');
+    return;
+  }
+  const peer = new Peer();
+  p2p.peer = peer;
+  let settled = false;
+  const fail = (msg)=>{
+    if (settled) return; settled=true; p2p.joining=false;
+    p2pStatus(msg,'err');
+    try{ peer.destroy(); }catch(e){}
+    if (p2p.peer===peer) p2p.peer=null;
+  };
+  const timer = setTimeout(()=>fail(`Não achei a sala ${code} a tempo. Confira o código, peça para o amigo criar a sala de novo e tente outra vez.`), 15000);
+  peer.on('open', ()=>{
+    const conn = peer.connect('estilo-rush-' + code, {serialization:'json', reliable:true});
+    conn.on('open', ()=>{ settled=true; clearTimeout(timer); p2p.joining=false; p2p.roomCode=code; });
+    setupConn(conn);
+  });
+  peer.on('error', (err)=>{
+    clearTimeout(timer);
+    if (err && err.type==='peer-unavailable')
+      fail(`Sala ${code} não encontrada. Confira o código ou peça um convite novo ao seu amigo.`);
+    else fail('Erro de conexão (' + ((err&&err.type)||'rede') + '). Tente de novo.');
+  });
+}
+function setupConn(conn){
+  if (p2p.conn && p2p.conn.open && p2p.conn !== conn){
+    try{ conn.close(); }catch(e){}  /* sala é para 2 jogadores */
+    return;
+  }
+  p2p.conn = conn;
+  conn.on('open', ()=>{
+    p2pStatus('Conectado ✔ Vocês dois apertam “Estou pronto” e o anfitrião inicia.', 'ok');
+    p2pSend({type:'hello', profile:myPublicProfile()});
+    clearInterval(p2p.pingTimer);
+    p2p.pingTimer = setInterval(()=>p2pSend({type:'ping', t:Date.now()}), 2000);
+    syncP2PPlayers();
+  });
+  conn.on('data', onP2PData);
+  const onGone = ()=>{
+    if (p2p.conn !== conn) return;
+    clearInterval(p2p.pingTimer);
+    const wasInMatch = match.active && match.mode==='p2p';
+    p2p.conn = null; p2p.oppReady=false; p2p.meReady=false;
+    if (wasInMatch){
+      clearTimers(); match.active=false;
+      showSticker('⚠️','O oponente saiu da partida','linear-gradient(135deg,#d97706,#e11d48)');
+      later(()=>leaveToLobby(false), 1200);
+    }
+    p2pStatus('O oponente desconectou. Crie uma sala nova ou entre com outro código.','err');
+    syncP2PPlayers();
+  };
+  conn.on('close', onGone);
+  conn.on('error', onGone);
+}
+function onP2PData(d){
+  if (!d || typeof d!=='object') return;
+  switch(d.type){
+    case 'hello':
+      p2p.oppProfile = d.profile || null;
+      p2p.oppName = (d.profile && d.profile.name) || 'Oponente';
+      syncP2PPlayers();
+      break;
+    case 'ready':
+      p2p.oppReady = !!d.ready; syncP2PPlayers();
+      maybeAutoRematch();
+      break;
+    case 'start':
+      if (!p2p.isHost && d.cfg){
+        p2p.meReady=false; p2p.oppReady=false;
+        startMatch('p2p', {...d.cfg, seed:d.seed, roundId:d.roundId});
+      }
+      break;
+    case 'round':
+      if (!p2p.isHost && match.mode==='p2p')
+        startRoundWithSeed(d.seed, d.round, d.roundId);
+      break;
+    case 'claim': {
+      if (!p2p.isHost || match.mode!=='p2p' || match.decided) break;
+      if (d.roundId !== match.roundId) break;  /* reivindicação de rodada antiga: ignora */
+      const valid = d.stencil===match.target.stencil && d.row===match.target.row &&
+                    d.col===match.target.col && d.rotation===match.target.rotation;
+      if (valid){
+        p2pSend({type:'verdict', roundId:match.roundId, winner:'guest'});
+        onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`);
+      } else {
+        p2pSend({type:'verdict', roundId:match.roundId, winner:'invalid'});
+      }
+      break;
+    }
+    case 'verdict':
+      if (p2p.isHost || match.mode!=='p2p' || d.roundId!==match.roundId || match.decided) break;
+      if (d.winner==='guest') onRoundWin();
+      else if (d.winner==='host') onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`);
+      else { match.locked=false; showSticker('❄️','O anfitrião não validou','linear-gradient(135deg,#d97706,#e11d48)'); }
+      break;
+    case 'sticker':
+      showSticker(String(d.emoji||'☺').slice(0,4), String(d.text||'').slice(0,40),
+                  'linear-gradient(135deg,#4f46e5,#0284c7)');
+      break;
+    case 'leave':
+      showSticker('👋',`${p2p.oppName||'O oponente'} saiu da sala`,'linear-gradient(135deg,#475569,#334155)');
+      if (match.active && match.mode==='p2p'){ clearTimers(); match.active=false; later(()=>leaveToLobby(false),1100); }
+      p2p.conn=null; p2p.oppReady=false; p2p.meReady=false;
+      p2pStatus('O oponente saiu. Crie uma sala nova ou entre com outro código.');
+      syncP2PPlayers();
+      break;
+    case 'ping': p2pSend({type:'pong', t:d.t}); break;
+    case 'pong':
+      p2p.pingMs = Math.max(1, Date.now()-d.t);
+      if (match.active && match.mode==='p2p') updateHUD();
+      break;
+  }
+}
+function maybeAutoRematch(){
+  /* revanche: os dois prontos na tela de resumo -> anfitrião reinicia */
+  if (p2p.isHost && p2p.meReady && p2p.oppReady && !$('modal-summary').classList.contains('hidden')){
+    p2p.meReady=false; p2p.oppReady=false;
+    startMatch('p2p');
+  }
+}
+function p2pLeave(notify){
+  if (notify) p2pSend({type:'leave'});
+  clearInterval(p2p.pingTimer);
+  try{ p2p.conn && p2p.conn.close(); }catch(e){}
+  try{ p2p.peer && p2p.peer.destroy(); }catch(e){}
+  p2p.conn=null; p2p.peer=null; p2p.roomCode=null;
+  p2p.meReady=false; p2p.oppReady=false; p2p.pingMs=null;
+  $('created-room-box').classList.add('hidden');
+}
+
+/* ---------- Perfil ---------- */
+let tempAvatar = {type:'icon', value:'🧵'};
+let camStream = null;
+function stopCamera(){
+  if (camStream){ camStream.getTracks().forEach(t=>t.stop()); camStream=null; }
+  $('camera-box').classList.add('hidden');
+  $('camera-box').style.display='none';
+}
+function resizeImageToAvatar(source, sw, sh){
+  const size=192, canvas=document.createElement('canvas');
+  canvas.width=size; canvas.height=size;
+  const ctx=canvas.getContext('2d');
+  const side=Math.min(sw,sh), sx=(sw-side)/2, sy=(sh-side)/2;
+  ctx.drawImage(source, sx, sy, side, side, 0, 0, size, size);
+  return canvas.toDataURL('image/jpeg', 0.78);
+}
+function openProfile(){
+  tempAvatar = {type:S.profile.avatarType, value:S.profile.avatarValue};
+  $('input-nickname').value = S.profile.name || '';
+  renderAvatarInto($('profile-preview'), S.profile);
+  document.querySelectorAll('#avatar-icons-grid button').forEach(b =>
+    b.setAttribute('aria-pressed', String(tempAvatar.type==='icon' && b.dataset.icon===tempAvatar.value)));
+  $('modal-profile').classList.remove('hidden');
+}
+function buildAvatarGrid(){
+  const grid = $('avatar-icons-grid'); grid.innerHTML='';
+  for (const icon of AVATAR_ICONS){
+    const b=document.createElement('button');
+    b.type='button'; b.textContent=icon; b.dataset.icon=icon;
+    b.setAttribute('aria-pressed','false');
+    b.setAttribute('aria-label','Ícone '+icon);
+    b.addEventListener('click', ()=>{
+      tempAvatar={type:'icon',value:icon};
+      renderAvatarInto($('profile-preview'), {avatarType:'icon',avatarValue:icon,frame:S.profile.frame});
+      grid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    });
+    grid.appendChild(b);
+  }
+}
+
+/* ---------- Ligações de tela ---------- */
+function bindUI(){
+  document.querySelectorAll('.mode-card').forEach(b=>b.addEventListener('click', ()=>{
+    S.config.mode = b.dataset.mode; saveState(); syncLobby();
+  }));
+  document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click', ()=>{
+    S.config.difficulty = b.dataset.diff; saveState(); syncLobby();
+  }));
+  $('btn-start').addEventListener('click', ()=>{
+    AudioFX.init();
+    if (S.config.mode==='p2p'){
+      if (!p2p.conn || !p2p.conn.open) return;
+      if (!p2p.meReady){
+        p2p.meReady = true;
+        p2pSend({type:'ready', ready:true});
+        syncP2PPlayers();
+        return;
+      }
+      if (p2p.isHost && p2p.oppReady){
+        p2p.meReady=false; p2p.oppReady=false;
+        startMatch('p2p');
+      }
+      return;
+    }
+    startMatch(S.config.mode);
+  });
+  $('btn-guest-play').addEventListener('click', ()=>{
+    S.config.mode='bot'; saveState(); syncLobby();
+    $('btn-start').scrollIntoView({behavior:'smooth', block:'center'});
+    showSticker('👋','Jogando como convidado — boa partida!','linear-gradient(135deg,#0284c7,#6366f1)');
+  });
+  $('btn-howto').addEventListener('click', ()=>$('modal-howto').classList.remove('hidden'));
+  $('btn-start-tutorial').addEventListener('click', startTutorial);
+  $('btn-tutorial-exit').addEventListener('click', ()=>leaveToLobby(false));
+  $('btn-config').addEventListener('click', ()=>{ buildConfigRows(); $('modal-config').classList.remove('hidden'); });
+  $('btn-open-settings').addEventListener('click', ()=>{ buildSettingsRows(); $('modal-settings').classList.remove('hidden'); });
+  $('btn-shop').addEventListener('click', ()=>{ buildShop(); $('modal-shop').classList.remove('hidden'); });
+  $('btn-edit-profile').addEventListener('click', openProfile);
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>{
+    $(b.dataset.close).classList.add('hidden');
+    if (b.dataset.close==='modal-profile') stopCamera();
+  }));
+  document.querySelectorAll('.modal').forEach(m=>m.addEventListener('click', (e)=>{
+    if (e.target===m && m.id!=='modal-summary' && m.id!=='modal-confirm'){
+      m.classList.add('hidden'); stopCamera();
+    }
+  }));
+  $('btn-check-update').addEventListener('click', ()=>{
+    showSticker('🔄','Buscando atualização… no simulador, vou recarregar a página.','linear-gradient(135deg,#0284c7,#6366f1)');
+    setTimeout(()=>location.reload(), 900);
+  });
+  $('btn-restore-defaults').addEventListener('click', ()=>{
+    const keepProfile = S.profile, keepStats = S.stats, keepOwned = S.owned;
+    S.config = JSON.parse(JSON.stringify(DEFAULTS.config));
+    S.profile = keepProfile; S.stats = keepStats; S.owned = keepOwned;
+    saveState(); buildSettingsRows(); syncLobby();
+    showSticker('✔️','Padrões restaurados');
+  });
+  $('btn-reset-stats').addEventListener('click', ()=>{
+    if (!confirm('Zerar estatísticas, moedas e compras deste aparelho?')) return;
+    S.stats = JSON.parse(JSON.stringify(DEFAULTS.stats));
+    S.owned = JSON.parse(JSON.stringify(DEFAULTS.owned));
+    S.config.theme='classico'; S.profile.frame='nenhuma';
+    saveState(); syncLobby();
+    showSticker('🧹','Tudo zerado. Bom recomeço!','linear-gradient(135deg,#475569,#334155)');
+  });
+  /* partida */
+  $('btn-rotate').addEventListener('click', rotateStencil);
+  $('btn-bell').addEventListener('click', claimBell);
+  $('btn-hint').addEventListener('click', useHint);
+  $('btn-back-lobby').addEventListener('click', ()=>{
+    if (match.mode==='tutorial'){ leaveToLobby(false); return; }
+    if (match.active){
+      match.paused = true; match.pausedAt = performance.now();
+      $('confirm-title').textContent='Sair da partida?';
+      $('confirm-text').textContent = match.mode==='p2p'
+        ? 'Você vai sair da sala e o oponente será avisado. O placar desta partida se perde.'
+        : 'O placar desta partida se perde. Suas moedas e estatísticas já salvas continuam.';
+      $('btn-confirm-yes').textContent='Sim, sair';
+      $('btn-confirm-no').textContent='Continuar jogando';
+      $('modal-confirm').classList.remove('hidden');
+    } else leaveToLobby(true);
+  });
+  $('btn-confirm-no').addEventListener('click', resumeFromPause);
+  $('btn-confirm-yes').addEventListener('click', ()=>leaveToLobby(true));
+  $('btn-reaction-toggle').addEventListener('click', ()=>{
+    const pop=$('reaction-popover');
+    pop.classList.toggle('hidden');
+    $('btn-reaction-toggle').setAttribute('aria-expanded', String(!pop.classList.contains('hidden')));
+  });
+  document.querySelectorAll('.react-btn, #reaction-popover button').forEach(b=>b.addEventListener('click', ()=>{
+    const [emoji,text]=b.dataset.react.split('|');
+    showSticker(emoji,text,'linear-gradient(135deg,#4f46e5,#0284c7)');
+    if (match.mode==='p2p') p2pSend({type:'sticker', emoji, text});
+    $('reaction-popover').classList.add('hidden');
+  }));
+  $('btn-rematch').addEventListener('click', ()=>{
+    if (match.mode==='p2p'){
+      if (!p2p.conn || !p2p.conn.open){
+        showSticker('⚠️','O oponente não está mais na sala','linear-gradient(135deg,#d97706,#e11d48)');
+        return;
+      }
+      p2p.meReady = true;
+      p2pSend({type:'ready', ready:true});
+      $('btn-rematch').textContent = p2p.oppReady ? '↻ Revanche' : 'Aguardando o oponente aceitar…';
+      maybeAutoRematch();
+      return;
+    }
+    startMatch(match.mode);
+  });
+  $('btn-share-result').addEventListener('click', ()=>shareText(lastSummaryText));
+  $('btn-summary-lobby').addEventListener('click', ()=>leaveToLobby(match.mode==='p2p'));
+  /* P2P */
+  $('btn-create-room').addEventListener('click', ()=>createRoom());
+  $('btn-join-room').addEventListener('click', ()=>joinRoom($('input-room-code').value));
+  $('input-room-code').addEventListener('keydown', (e)=>{
+    if (e.key==='Enter') joinRoom($('input-room-code').value);
+  });
+  $('btn-copy-code').addEventListener('click', async ()=>{
+    try{ await navigator.clipboard.writeText(p2p.roomCode||'');
+      showSticker('📋','Código copiado!','linear-gradient(135deg,#0284c7,#6366f1)');
+    }catch(e){ showSticker('⚠️','Copie o código da tela: '+(p2p.roomCode||''),'linear-gradient(135deg,#d97706,#e11d48)'); }
+  });
+  $('btn-share-room').addEventListener('click', ()=>{
+    const link = location.origin + location.pathname + '?room=' + (p2p.roomCode||'');
+    shareText(`⚡ Vem duelar comigo no ESTILO RUSH: Duel! Sala ${p2p.roomCode} — abra o convite e entre direto: ${link}`,
+              'Convite ESTILO RUSH: Duel');
+  });
+  $('btn-leave-room').addEventListener('click', ()=>{
+    p2pLeave(true);
+    p2pStatus('Você saiu da sala. Crie outra ou entre com um código.');
+    syncP2PPlayers();
+  });
+  /* perfil */
+  $('btn-open-camera').addEventListener('click', async ()=>{
+    try{
+      camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}});
+      $('camera-video').srcObject = camStream;
+      $('camera-box').classList.remove('hidden');
+      $('camera-box').style.display='flex';
+    }catch(e){
+      showSticker('📷','Câmera indisponível neste aparelho','linear-gradient(135deg,#d97706,#e11d48)');
+    }
+  });
+  $('btn-capture-photo').addEventListener('click', ()=>{
+    const video=$('camera-video');
+    const url = resizeImageToAvatar(video, video.videoWidth||160, video.videoHeight||160);
+    tempAvatar={type:'image',value:url};
+    renderAvatarInto($('profile-preview'), {avatarType:'image',avatarValue:url,frame:S.profile.frame});
+    stopCamera();
+  });
+  $('btn-cancel-camera').addEventListener('click', stopCamera);
+  $('input-file-avatar').addEventListener('change', (e)=>{
+    const file=e.target.files && e.target.files[0];
+    if (!file) return;
+    const img=new Image();
+    img.onload=()=>{
+      const url=resizeImageToAvatar(img, img.naturalWidth, img.naturalHeight);
+      tempAvatar={type:'image',value:url};
+      renderAvatarInto($('profile-preview'), {avatarType:'image',avatarValue:url,frame:S.profile.frame});
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror=()=>showSticker('⚠️','Não consegui ler essa imagem','linear-gradient(135deg,#d97706,#e11d48)');
+    img.src=URL.createObjectURL(file);
+  });
+  $('btn-save-profile').addEventListener('click', ()=>{
+    S.profile.name = $('input-nickname').value.trim().slice(0,16);
+    S.profile.guest = !S.profile.name;
+    S.profile.avatarType = tempAvatar.type;
+    S.profile.avatarValue = tempAvatar.value;
+    saveState(); stopCamera();
+    $('modal-profile').classList.add('hidden');
+    syncLobby();
+    showSticker('✔️', S.profile.name ? `Bem-vindo, ${S.profile.name}!` : 'Jogando como convidado');
+  });
+  $('btn-delete-profile').addEventListener('click', ()=>{
+    S.profile = {...DEFAULTS.profile, frame:S.profile.frame};
+    saveState(); stopCamera();
+    $('modal-profile').classList.add('hidden');
+    syncLobby();
+  });
+}
+
+/* ---------- Início ---------- */
+loadState();
+buildAvatarGrid();
+bindUI();
+syncLobby();
+(function handleRoomLink(){
+  const room = new URLSearchParams(location.search).get('room');
+  if (room && room.trim().length===4){
+    S.config.mode='p2p'; saveState();
+    $('input-room-code').value = room.trim().toUpperCase();
+    syncLobby();
+    p2pStatus(`Convite recebido para a sala ${room.trim().toUpperCase()} — entrando direto…`);
+    joinRoom(room);
+  }
+})();
+/* gancho de teste do simulador (só com ?debug=1 na URL) */
+if (new URLSearchParams(location.search).has('debug')){
+  window.__ER__ = {
+    state:()=>JSON.parse(JSON.stringify({S, match:{...match, timers:undefined, raf:undefined}, p2p:{...p2p, peer:undefined, conn:undefined, pingTimer:undefined}})),
+    setCoins:(n)=>{ S.stats.coins=n; saveState(); syncLobby(); },
+    setCorrect:(n)=>{ S.stats.totalCorrect=n; saveState(); syncLobby(); }
+  };
+}
+</script>
+</body>
+</html>
