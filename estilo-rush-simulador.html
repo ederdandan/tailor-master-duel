@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="ESTILO RUSH: Duel — duelo de agilidade visual com moldes de roupa, bot, sala P2P, contrarrelógio e desafio do dia.">
-<title>ESTILO RUSH: Duel — Simulador v2.0</title>
+<title>ESTILO RUSH: Duel — Simulador v2.1</title>
 <style>
 :root{
   --bg:#0f172a; --bg2:#111c33; --card:rgba(30,41,59,.94); --card2:#1e293b; --border:#3b4c68;
@@ -102,13 +102,14 @@ input{font:inherit}
 .score-box{display:flex;align-items:center;gap:8px;padding:7px 12px;border-radius:12px;background:var(--card);border:1.5px solid var(--border);font-weight:800;font-size:.92em;min-width:0}
 .score-box .nm{max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .score-me{color:var(--green)} .score-opp{color:var(--rose)}
+.score-ico{display:none;font-size:1.05em;line-height:1}
 .round-pill{margin:0 auto;white-space:nowrap}
 #btn-hint{white-space:nowrap}
 .game-head .pill{white-space:nowrap}
 .opp-bar-wrap{padding:2px 12px 0}
 .opp-bar-label{display:flex;justify-content:space-between;font-size:.78em;font-weight:700;color:var(--muted);margin-bottom:3px}
 .opp-bar{height:9px;border-radius:99px;background:rgba(148,163,184,.22);overflow:hidden}
-#opp-bar-fill{height:100%;width:100%;background:linear-gradient(90deg,var(--sky),var(--orange),var(--rose));border-radius:99px}
+#opp-bar-fill{height:100%;width:100%;transform-origin:left center;will-change:transform;background:linear-gradient(90deg,var(--sky),var(--orange),var(--rose));border-radius:99px}
 .game-main{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:4px 10px}
 .target-row{display:flex;align-items:center;gap:14px}
 .target-col{display:flex;flex-direction:column;align-items:center;gap:2px}
@@ -126,13 +127,19 @@ input{font:inherit}
 #hint-overlay{position:absolute;width:33.3333%;height:33.3333%;border:4px solid var(--amber);border-radius:12px;box-shadow:0 0 24px rgba(251,191,36,.95);pointer-events:none;z-index:10;animation:hintPulse .8s ease-in-out infinite}
 #hint-region{position:absolute;width:50%;height:50%;border:4px dashed var(--sky);border-radius:12px;pointer-events:none;z-index:9}
 @keyframes hintPulse{0%,100%{opacity:.45}50%{opacity:1}}
-#active-stencil-wrapper{position:absolute;top:0;left:0;width:33.3333%;height:33.3333%;cursor:grab;touch-action:none;z-index:20;filter:drop-shadow(0 8px 12px rgba(0,0,0,.5));transition:transform .13s cubic-bezier(.22,1,.36,1)}
-#active-stencil-wrapper.dragging{cursor:grabbing;transition:none;z-index:30}
-#active-stencil-wrapper.frozen{filter:grayscale(.7) drop-shadow(0 8px 12px rgba(0,0,0,.5))}
-#active-stencil-inner{width:100%;height:100%;transition:transform .16s cubic-bezier(.22,1,.36,1)}
+#active-stencil-wrapper{position:absolute;top:0;left:0;width:33.3333%;height:33.3333%;cursor:grab;touch-action:none;z-index:20;will-change:transform}
+#active-stencil-wrapper.dragging{cursor:grabbing;z-index:30}
+#active-stencil-wrapper.frozen{opacity:.55}
+#active-stencil-inner{width:100%;height:100%;will-change:transform}
 #active-stencil-svg{width:100%;height:100%;display:block}
-.garment-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 2px;justify-content:flex-start;scrollbar-width:none}
+.garment-strip-wrap{position:relative}
+.garment-strip{display:flex;gap:6px;overflow-x:auto;padding:6px 10px 2px;justify-content:flex-start;scrollbar-width:none;scroll-behavior:smooth}
 .garment-strip::-webkit-scrollbar{display:none}
+.strip-fade{position:absolute;top:0;bottom:0;width:38px;pointer-events:none;opacity:0;transition:opacity .2s;z-index:2;display:flex;align-items:center;font-size:22px;font-weight:900;color:var(--amber);text-shadow:0 2px 6px rgba(0,0,0,.8)}
+.strip-fade.left{left:0;justify-content:flex-start;padding-left:2px;background:linear-gradient(90deg,var(--bg) 30%,transparent)}
+.strip-fade.right{right:0;justify-content:flex-end;padding-right:2px;background:linear-gradient(270deg,var(--bg) 30%,transparent)}
+.garment-strip-wrap.can-left .strip-fade.left{opacity:1}
+.garment-strip-wrap.can-right .strip-fade.right{opacity:1}
 .garment-btn{flex:0 0 auto;width:54px;height:54px;border-radius:14px;background:var(--card);border:2px solid var(--border);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:4px}
 .garment-btn svg{width:30px;height:30px}
 .garment-btn span{font-size:.6em;font-weight:800;line-height:1;color:var(--muted)}
@@ -149,7 +156,10 @@ input{font:inherit}
   display:flex;align-items:center;justify-content:center;flex-shrink:0}
 #btn-bell::before{content:'';width:26px;height:26px;border-radius:999px;background:radial-gradient(circle at 35% 30%,#7dd3fc 0%,#0284c7 68%,#0369a1 100%);box-shadow:0 2px 5px rgba(0,0,0,.3),inset 0 2px 3px rgba(255,255,255,.75)}
 #btn-bell:active,#btn-bell.pressed{transform:translate(-50%,calc(-50% + 5px));box-shadow:0 2px 0 #075985,0 5px 12px rgba(0,0,0,.5)}
-#btn-bell.frozen{filter:grayscale(.8);cursor:not-allowed}
+#btn-bell.frozen{opacity:.55;cursor:not-allowed}
+#btn-bell,#btn-rotate{touch-action:none;-webkit-user-select:none;user-select:none}
+.garment-btn{touch-action:pan-x;-webkit-user-select:none;user-select:none}
+.game-head button,.game-foot button{touch-action:manipulation}
 #bell-freeze{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-weight:900;font-size:1.5em;color:#e11d48;pointer-events:none;text-shadow:0 1px 0 #fff}
 @keyframes shake{0%,100%{margin-left:0}20%{margin-left:-7px}40%{margin-left:7px}60%{margin-left:-5px}80%{margin-left:5px}}
 .animate-shake{animation:shake .36s ease}
@@ -194,18 +204,51 @@ input{font:inherit}
   .game-head{padding-top:4px;padding-bottom:2px}
   .hero-board{width:96px;height:96px}
 }
-@media (max-width:520px){
+/* celular: lobby compacto p/ INICIAR aparecer sem rolar + topo da partida legível */
+@media (max-width:560px){
+  #screen-lobby{padding:8px 10px 24px}
+  .lobby-wrap{gap:8px}
+  .lobby-head{padding:7px 10px}
+  .lobby-head .avatar{width:40px;height:40px;font-size:22px;border-radius:12px}
+  .hero{padding:10px;gap:10px}
+  .hero-board{width:78px;height:78px;border-width:4px}
+  .hero h1{font-size:1.14em;margin-bottom:2px}
+  .hero p{font-size:.84em;line-height:1.28}
+  .guest-banner{padding:9px 11px;gap:8px}
+  .guest-banner p{font-size:.85em;line-height:1.3}
+  #btn-guest-play{padding:11px 13px!important}
+  .mode-grid{gap:7px}
+  .mode-card{padding:9px 6px;gap:2px}
+  .mode-card .mode-ico{font-size:22px}
+  .mode-card .mode-name{font-size:.96em}
+  .mode-card .mode-desc{font-size:.74em}
+  .mode-extra{padding:9px 11px}
+  .seg button{padding:7px 11px;font-size:.86em}
+  #bot-desc{margin-top:6px!important;font-size:.82em!important}
+  #btn-start{padding:14px;font-size:1.18em}
+  .lobby-actions{gap:7px}
+  .lobby-actions .btn{padding:11px 4px;font-size:.9em}
+  /* partida */
   #game-coins-pill{display:none}
-  .score-box{gap:5px;padding:7px 9px;font-size:.86em}
-  .score-box .nm{max-width:66px}
-  .round-pill{font-size:.8em;padding:.3em .55em}
-  #btn-hint{padding:7px 9px!important}
+  .game-head{gap:5px;padding:7px 7px 3px}
+  .game-head .icon-btn{width:37px;height:37px}
+  .score-box{gap:4px;padding:6px 8px;font-size:.82em;white-space:nowrap}
+  .score-box .nm{max-width:76px}
+  .round-pill{font-size:.78em;padding:.3em .5em}
+  #btn-hint{padding:7px 8px!important;font-size:.88em}
+  .garment-btn{width:46px;height:52px}
+  .garment-btn svg{width:26px;height:26px}
+  .garment-btn span{font-size:.55em}
 }
 @media (max-width:360px){
   .foot-side{width:96px}
   #btn-rotate{padding:12px 10px}
-  .score-box .nm{max-width:56px}
+  .score-box{font-size:.82em;padding:6px 8px}
+  .score-box .nm{display:none}
+  .score-ico{display:inline}
+  .round-pill{font-size:.74em;padding:.28em .42em}
   .lobby-actions .btn{font-size:.85em}
+  .hero-board{width:68px;height:68px}
 }
 /* ---------- Modais / folhas ---------- */
 .modal{position:fixed;inset:0;z-index:60;background:rgba(2,6,23,.78);backdrop-filter:blur(6px);display:flex;align-items:flex-end;justify-content:center;padding:0}
@@ -252,7 +295,7 @@ input{font:inherit}
 #sticker-emoji{font-size:46px;line-height:1}
 #sticker-text{font-weight:900;font-size:1.35em;margin-top:4px}
 @keyframes stickerPop{0%{transform:translate(-50%,-40%) scale(.4) rotate(-10deg);opacity:0}45%{transform:translate(-50%,-50%) scale(1.08) rotate(2deg);opacity:1}100%{transform:translate(-50%,-58%) scale(1);opacity:0}}
-.sticker-pop{animation:stickerPop 1.45s cubic-bezier(.22,1,.36,1) forwards}
+.sticker-pop{animation:stickerPop 1.15s cubic-bezier(.22,1,.36,1) forwards}
 @keyframes cardPop{0%{transform:scale(.86) rotate(-3deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
 .card-pop{animation:cardPop .24s cubic-bezier(.22,1,.36,1)}
 @media (prefers-reduced-motion:reduce){
@@ -292,12 +335,12 @@ input{font:inherit}
       </div>
       <div>
         <h1 class="display">Ache o recorte.<br>Bata a campainha.</h1>
-        <p>Encontre no tecido o trecho que o molde reproduz da carta-objetivo — peça, lugar e giro certos — antes do oponente.</p>
+        <p>Encontre no tecido o trecho que o molde reproduz da carta — peça, lugar e giro certos — antes do oponente.</p>
       </div>
     </section>
 
     <div id="guest-banner" class="card guest-banner hidden">
-      <p><strong>Primeira vez?</strong> Jogue agora como convidado, sem cadastro. O perfil é opcional e fica salvo neste aparelho.</p>
+      <p><strong>Primeira vez?</strong> Jogue como convidado, sem cadastro. Perfil opcional, salvo neste aparelho.</p>
       <button id="btn-guest-play" class="btn btn-primary" style="padding:12px 16px;white-space:nowrap">Jogar agora</button>
     </div>
 
@@ -312,11 +355,11 @@ input{font:inherit}
       </button>
       <button class="mode-card" data-mode="p2p" aria-pressed="false">
         <span class="mode-ico">⚡</span><span class="mode-name">Sala P2P</span>
-        <span class="mode-desc">Duelo com um amigo, código de 4 caracteres</span>
+        <span class="mode-desc">Amigo por código de 4 caracteres</span>
       </button>
       <button class="mode-card" data-mode="daily" aria-pressed="false">
         <span class="mode-ico">📅</span><span class="mode-name">Desafio do dia</span>
-        <span class="mode-desc" id="daily-desc">5 rodadas iguais para todo mundo hoje</span>
+        <span class="mode-desc" id="daily-desc">5 rodadas iguais para todos hoje</span>
       </button>
     </nav>
 
@@ -354,6 +397,7 @@ input{font:inherit}
           <strong id="p2p-me-name">Você</strong><span id="p2p-me-ready" class="ready-tag">aguardando</span></div>
         <div class="opp-card"><span id="p2p-opp-avatar" class="avatar" style="width:40px;height:40px;font-size:22px">❓</span>
           <strong id="p2p-opp-name">Oponente</strong><span id="p2p-opp-ready" class="ready-tag">aguardando</span></div>
+        <div id="p2p-net" style="text-align:center;color:var(--muted);font-size:.85em;font-weight:700" aria-label="Ping da conexão"></div>
         <button id="btn-leave-room" class="btn btn-soft" style="padding:11px">Sair da sala</button>
       </div>
     </section>
@@ -376,7 +420,7 @@ input{font:inherit}
     </section>
 
     <div class="stats-row" id="lobby-stats"></div>
-    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.0 · feito para validar no celular e no PC</div>
+    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.1 · feito para validar no celular e no PC</div>
   </div>
 </div>
 
@@ -384,10 +428,10 @@ input{font:inherit}
 <div id="screen-game" class="hidden">
   <header class="game-head">
     <button id="btn-back-lobby" class="icon-btn" aria-label="Voltar ao lobby" title="Voltar">←</button>
-    <div class="score-box" aria-label="Placar">
-      <span class="nm" id="score-me-name">Você</span><span class="score-me" id="game-score-me">0</span>
+    <div class="score-box" id="score-box" aria-label="Placar">
+      <span class="score-ico" id="score-me-ico" aria-hidden="true">🧵</span><span class="nm" id="score-me-name">Você</span><span class="score-me" id="game-score-me">0</span>
       <span style="color:var(--muted)">×</span>
-      <span class="score-opp" id="game-score-opp">0</span><span class="nm" id="score-opp-name">Bot</span>
+      <span class="score-opp" id="game-score-opp">0</span><span class="score-ico" id="score-opp-ico" aria-hidden="true">🤖</span><span class="nm" id="score-opp-name">Bot</span>
       <span style="color:var(--muted);font-size:.82em" id="game-target-cap">/5</span>
     </div>
     <span class="pill round-pill" id="game-status-text">Rodada 1</span>
@@ -434,7 +478,11 @@ input{font:inherit}
     <button id="btn-tutorial-exit" class="btn btn-soft" style="padding:9px 13px">Sair</button>
   </div>
 
-  <div class="garment-strip" id="garment-strip" role="group" aria-label="Escolher molde"></div>
+  <div class="garment-strip-wrap" id="garment-strip-wrap">
+    <div class="garment-strip" id="garment-strip" role="group" aria-label="Escolher molde (role para ver todas as peças)"></div>
+    <span class="strip-fade left" aria-hidden="true">‹</span>
+    <span class="strip-fade right" aria-hidden="true">›</span>
+  </div>
 
   <footer class="game-foot">
     <div class="foot-side">
@@ -497,7 +545,7 @@ input{font:inherit}
       <button id="btn-restore-defaults" class="btn btn-soft">Restaurar padrões</button>
       <button id="btn-reset-stats" class="btn btn-danger">Zerar estatísticas e moedas</button>
     </div>
-    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.0</p>
+    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.1</p>
   </div>
 </div>
 
@@ -580,13 +628,13 @@ input{font:inherit}
 <script>
 'use strict';
 /* ================================================================
-   ESTILO RUSH: Duel — Simulador v2.0
+   ESTILO RUSH: Duel — Simulador v2.1
    Arquivo único, sem CDN no núcleo. PeerJS carrega sob demanda
    só ao usar a Sala P2P. Ao publicar como PWA: servir junto um
    sw.js (cache do index) — o registro abaixo já está pronto e
    protegido; a partir de file:// ele simplesmente não roda.
    ================================================================ */
-const VERSION = 'Simulador v2.0';
+const VERSION = 'Simulador v2.1';
 const $ = (id) => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const fmtS = (ms) => (ms/1000).toFixed(1).replace('.', ',') + 's';
@@ -655,9 +703,9 @@ const FRAMES = {
   verde:  {name:'Verde', price:60,  cls:'frame-verde'}
 };
 const BOTS = {
-  easy:  {name:'Ponto Solto',   icon:'🐢', min:15000, max:20000, desc:'Ponto Solto 🐢 costuma achar em 15 a 20 segundos. Bom para aquecer.'},
-  medium:{name:'Tesoura Ágil',  icon:'✂️', min:9500,  max:13500, desc:'Tesoura Ágil ✂️ costuma achar em 9 a 14 segundos. Duelo de verdade.'},
-  hard:  {name:'Mestre do Corte',icon:'👑',min:5500,  max:8500,  desc:'Mestre do Corte 👑 costuma achar em 6 a 9 segundos. Boa sorte!'}
+  easy:  {name:'Ponto Solto',   short:'Ponto',   icon:'🐢', min:15000, max:20000, desc:'Ponto Solto 🐢 costuma achar em 15 a 20 segundos. Bom para aquecer.'},
+  medium:{name:'Tesoura Ágil',  short:'Tesoura', icon:'✂️', min:9500,  max:13500, desc:'Tesoura Ágil ✂️ costuma achar em 9 a 14 segundos. Duelo de verdade.'},
+  hard:  {name:'Mestre do Corte',short:'Mestre', icon:'👑',min:5500,  max:8500,  desc:'Mestre do Corte 👑 costuma achar em 6 a 9 segundos. Boa sorte!'}
 };
 const LEVELS = [
   {level:1, name:'Aprendiz',        need:0,  rotations:[0],           half:false, desc:'Nível 1: a peça vem sempre em pé, sem giro. Acerte 8 rodadas para subir.'},
@@ -747,36 +795,70 @@ const playerName = () => S.profile.name || 'Convidado';
 
 /* ---------- Áudio e vibração ---------- */
 const AudioFX = {
-  ctx:null,
+  ctx:null, buffers:{},
   init(){
     if (!this.ctx){
       const C = window.AudioContext || window.webkitAudioContext;
       if (C) this.ctx = new C();
+      if (this.ctx) this.prerender();
     }
     if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
   },
-  tone(freq, dur, type='sine', gain=0.12, delay=0, slideTo=null){
-    const t = this.ctx.currentTime + delay;
-    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
-    g.gain.setValueAtTime(gain, t);
-    g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
-    o.connect(g); g.connect(this.ctx.destination);
-    o.start(t); o.stop(t + dur + 0.02);
+  /* sons pré-renderizados em buffer: no toque é só dar play, sem montar oscilador */
+  prerender(){
+    const sr = this.ctx.sampleRate;
+    const make = (dur, fn) => {
+      const buf = this.ctx.createBuffer(1, Math.ceil(sr*dur), sr);
+      const d = buf.getChannelData(0);
+      for (let i=0;i<d.length;i++) d[i] = fn(i/sr);
+      return buf;
+    };
+    const tone = (f0,f1,dur,amp,type='sin') => (t)=>{
+      const f = f1 ? f0*Math.pow(f1/f0, t/dur) : f0;
+      const ph = 2*Math.PI*f*t;
+      const v = type==='sin' ? Math.sin(ph) : type==='tri' ? (2/Math.PI)*Math.asin(Math.sin(ph))
+              : type==='saw' ? 2*((f*t)%1)-1 : Math.sign(Math.sin(ph));
+      return amp * v * Math.exp(-3.2*t/dur);
+    };
+    const mix = (...parts) => (t)=>parts.reduce((a,fn)=>a+fn(t),0);
+    const delay = (sec, fn) => (t)=> t<sec ? 0 : fn(t-sec);
+    this.buffers.bell = make(1.0, mix(tone(1568,null,1.0,.22), tone(3136,null,.5,.07), tone(4186,null,.5,.07)));
+    this.buffers.snap = make(0.09, tone(460,220,0.06,.08,'tri'));
+    this.buffers.rotate = make(0.11, tone(520,780,0.08,.08));
+    this.buffers.error = make(0.27, tone(160,115,0.24,.09,'saw'));
+    this.buffers.coin = make(0.28, mix(tone(988,null,.09,.05,'sq'), delay(.08, tone(1319,null,.16,.05,'sq'))));
+    this.buffers.fanfare = make(0.75, mix(...[523.25,659.25,783.99,1046.5].map((f,i)=>delay(i*.09, tone(f,null,.36,.13,'tri')))));
   },
   play(kind){
     if (!S.config.sound) return;
     this.init(); if (!this.ctx) return;
-    if (kind==='bell'){ [1568,3136,4186].forEach((f,i)=>this.tone(f, i?0.5:1.0,'sine',i?0.07:0.22)); }
-    else if (kind==='snap'){ this.tone(460,0.06,'triangle',0.08,0,220); }
-    else if (kind==='rotate'){ this.tone(520,0.08,'sine',0.08,0,780); }
-    else if (kind==='error'){ this.tone(160,0.24,'sawtooth',0.09,0,115); }
-    else if (kind==='fanfare'){ [523.25,659.25,783.99,1046.5].forEach((f,i)=>this.tone(f,0.36,'triangle',0.13,i*0.09)); }
-    else if (kind==='coin'){ this.tone(988,0.09,'square',0.05); this.tone(1319,0.16,'square',0.05,0.08); }
+    const buf = this.buffers[kind];
+    if (!buf) return;
+    const src = this.ctx.createBufferSource();
+    src.buffer = buf; src.connect(this.ctx.destination);
+    src.start();
   }
 };
+/* acorda o áudio no primeiro gesto, para a campainha não pagar esse custo */
+document.addEventListener('pointerdown', ()=>AudioFX.init(), {once:true, capture:true});
 const buzz = (pattern) => { if (S.config.vibrate && navigator.vibrate) try{ navigator.vibrate(pattern); }catch(e){} };
+
+
+/* ação no pointerdown (jogo de agilidade não espera o click/pointerup);
+   o click seguinte é engolido, mas teclado (detail 0) continua valendo */
+function bindPress(el, fn, prevent=true){
+  let lastPress = 0;
+  el.addEventListener('pointerdown', (e)=>{
+    if (e.button !== undefined && e.button !== 0) return;
+    if (prevent) e.preventDefault();
+    lastPress = performance.now();
+    fn(e.timeStamp || lastPress, e);
+  });
+  el.addEventListener('click', (e)=>{
+    if (e.detail === 0){ fn(performance.now(), e); return; }
+    if (performance.now() - lastPress < 700) e.preventDefault();
+  });
+}
 
 /* ---------- Tabuleiro e moldes ---------- */
 function generateBoard(seed){
@@ -841,6 +923,9 @@ function stencilPlateSVG(id, plate){
     <path d="${path}" fill="none" stroke="rgba(15,23,42,.5)" stroke-width="3.5" stroke-linejoin="round"/>`;
 }
 
+/* medição local de latência de entrada (pointerdown -> resposta visual) */
+const latency = {bell:[], drag:[], rotate:[]};
+
 /* ---------- Partida ---------- */
 const match = {
   active:false, mode:'bot', round:1, roundId:0, totalRounds:5, targetScore:5,
@@ -851,8 +936,14 @@ const match = {
   roundStart:0, pausedAt:0, paused:false, locked:false, decided:false,
   errors:0, hintStage:0, hintPaid:false, frozenUntil:0,
   botDeadline:0, botTotal:0, totalStart:0, dailyDate:'', tutorialStep:0,
+  matchSeed:0, nextPrepared:null, decidedAt:0, advanceTimer:0, resolving:false,
   timers:new Set(), raf:0
 };
+let saveQueued = false;
+function saveSoon(){
+  if (saveQueued) return; saveQueued = true;
+  setTimeout(()=>{ saveQueued = false; saveState(); }, 0);
+}
 function later(fn, ms){
   const id = setTimeout(()=>{ match.timers.delete(id); fn(); }, ms);
   match.timers.add(id); return id;
@@ -863,6 +954,12 @@ function clearTimers(){
 }
 const oppName = () => match.mode==='bot' ? BOTS[S.config.difficulty].name
   : match.mode==='p2p' ? (p2p.oppName || 'Oponente')
+  : match.mode==='daily' ? 'Desafio' : 'Relógio';
+/* nomes curtos só para o placar do topo (sem truncar feio); nome completo fica no aria-label e na barra do oponente */
+const shortFirst = (n, max=9) => { const f = String(n||'').trim().split(/\s+/)[0] || ''; return f.length>max ? f.slice(0,max-1)+'…' : f; };
+const myScoreName = () => S.profile.name ? shortFirst(S.profile.name) : 'Você';
+const oppScoreName = () => match.mode==='bot' ? BOTS[S.config.difficulty].short
+  : match.mode==='p2p' ? shortFirst(p2p.oppName || 'Oponente')
   : match.mode==='daily' ? 'Desafio' : 'Relógio';
 
 function renderAvatarInto(el, prof){
@@ -882,21 +979,24 @@ function showSticker(emoji, text, bg='linear-gradient(135deg,#059669,#0d9488)'){
   toast.classList.remove('hidden','sticker-pop'); void toast.offsetWidth;
   toast.classList.add('sticker-pop');
   clearTimeout(stickerTimeout);
-  stickerTimeout = setTimeout(()=>toast.classList.add('hidden'), 1450);
+  stickerTimeout = setTimeout(()=>toast.classList.add('hidden'), 1150);
 }
 function launchConfetti(){
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const canvas = $('confetti-canvas'), ctx = canvas.getContext('2d');
-  canvas.width = innerWidth; canvas.height = innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = Math.round(innerWidth * dpr); canvas.height = Math.round(innerHeight * dpr);
+  canvas.style.width = innerWidth + 'px'; canvas.style.height = innerHeight + 'px';
+  ctx.setTransform(dpr,0,0,dpr,0,0);
   const colors = THEMES[match.theme].colors;
-  const pts = Array.from({length:64},()=>({
-    x:canvas.width/2+(Math.random()-.5)*140, y:canvas.height*.42,
+  const pts = Array.from({length:44},()=>({
+    x:innerWidth/2+(Math.random()-.5)*140, y:innerHeight*.42,
     vx:(Math.random()-.5)*14, vy:-Math.random()*12-4,
     s:Math.random()*7+4, c:colors[Math.floor(Math.random()*colors.length)],
     r:Math.random()*360, vr:(Math.random()-.5)*14, life:1
   }));
   (function step(){
-    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.clearRect(0,0,innerWidth,innerHeight);
     let alive=false;
     for (const p of pts){
       if (p.life<=0) continue; alive=true;
@@ -905,7 +1005,7 @@ function launchConfetti(){
       ctx.translate(p.x,p.y); ctx.rotate(p.r*Math.PI/180);
       ctx.fillStyle=p.c; ctx.fillRect(-p.s/2,-p.s/2,p.s,p.s); ctx.restore();
     }
-    if (alive) requestAnimationFrame(step); else ctx.clearRect(0,0,canvas.width,canvas.height);
+    if (alive) requestAnimationFrame(step); else ctx.clearRect(0,0,innerWidth,innerHeight);
   })();
 }
 
@@ -931,7 +1031,7 @@ function syncLobby(){
   const doneToday = S.stats.daily.lastDate === todayKey();
   $('daily-desc').textContent = doneToday
     ? `Feito hoje${S.stats.daily.bestMs ? ' · melhor ' + fmtS(S.stats.daily.bestMs) : ''} — pode repetir para treinar`
-    : '5 rodadas iguais para todo mundo hoje';
+    : '5 rodadas iguais para todos hoje';
   const startBtn = $('btn-start');
   if (S.config.mode === 'p2p'){
     if (!p2p.conn || !p2p.conn.open){ startBtn.textContent = 'Aguardando oponente…'; startBtn.disabled = true; }
@@ -1139,7 +1239,46 @@ function matchSettingsFor(mode){
     theme:S.config.theme, targetScore:S.config.targetScore,
     totalRounds: mode==='solo' ? 10 : Infinity};
 }
-function startMatch(mode, remoteCfg=null){
+function roundSeedFor(n){
+  return match.mode==='daily'
+    ? hashSeed('desafio-'+match.dailyDate+'-'+n)
+    : hashSeed(match.matchSeed + '-rodada-' + n);
+}
+/* monta a rodada inteira (dados + SVG) fora do caminho do toque */
+function prepareRound(roundNum){
+  const seed = roundSeedFor(roundNum);
+  const {board, rand} = generateBoard(seed);
+  const step = match.half ? 0.5 : 1;
+  const pos = () => Math.floor(rand() * (4/step + 1)) * step;
+  const target = {
+    stencil: match.garments[Math.floor(rand()*match.garments.length)],
+    row: pos(), col: pos(),
+    rotation: match.rotations[Math.floor(rand()*match.rotations.length)]
+  };
+  let player, guard = 0;
+  do {
+    player = {
+      stencil: match.garments[Math.floor(rand()*match.garments.length)],
+      row: Math.floor(rand()*5), col: Math.floor(rand()*5), rotation: 0
+    };
+    guard++;
+  } while (guard < 40 && player.stencil===target.stencil && player.row===target.row &&
+           player.col===target.col && player.rotation===target.rotation);
+  return {round:roundNum, seed, board, target, player,
+          boardHTML: boardSVG(board, match.theme, S.config.showGrid),
+          targetHTML: targetSVGString(board, target)};
+}
+function precomputeNextRound(){
+  const next = match.round + 1;
+  const run = ()=>{
+    if (!match.active || match.mode==='tutorial') return;
+    if (!match.nextPrepared || match.nextPrepared.round !== next)
+      match.nextPrepared = prepareRound(next);
+  };
+  if (window.requestIdleCallback) requestIdleCallback(run, {timeout:600});
+  else setTimeout(run, 120);
+}
+function startMatch(mode, remoteCfg=null, startAtLocal=null){
   clearTimers();
   const cfg = remoteCfg || matchSettingsFor(mode);
   match.mode = mode; match.active = true; match.paused = false;
@@ -1150,6 +1289,10 @@ function startMatch(mode, remoteCfg=null){
   match.targetScore = cfg.targetScore || 5;
   match.totalRounds = cfg.totalRounds || (mode==='solo'?10:mode==='daily'?5:Infinity);
   match.dailyDate = todayKey();
+  match.nextPrepared = null; match.resolving = false;
+  match.matchSeed = mode==='daily' ? hashSeed('desafio-'+match.dailyDate)
+    : (remoteCfg && remoteCfg.seed) ? remoteCfg.seed
+    : Math.floor(Math.random()*1e9);
   match.totalStart = performance.now();
   $('screen-lobby').classList.add('hidden');
   $('modal-summary').classList.add('hidden');
@@ -1158,14 +1301,13 @@ function startMatch(mode, remoteCfg=null){
   $('opp-bar-wrap').classList.remove('hidden');
   $('screen-game').classList.remove('with-tutorial');
   buildGarmentStrip();
-  if (mode==='daily'){
-    startRoundWithSeed(hashSeed('desafio-'+match.dailyDate+'-1'), 1);
-  } else if (mode==='p2p' && remoteCfg){
-    startRoundWithSeed(remoteCfg.seed, 1, remoteCfg.roundId);
+  if (mode==='p2p' && p2p.isHost && !remoteCfg){
+    /* início agendado: os dois largam juntos, sem vantagem de quem apertou */
+    const startAt = Date.now() + 650;
+    p2pSend({type:'start', seed:match.matchSeed, roundId:1, startAt, cfg:publicCfg(cfg)});
+    startRound(1, startAt);
   } else {
-    const seed = Math.floor(Math.random()*1e9);
-    if (mode==='p2p' && p2p.isHost) p2pSend({type:'start', seed, roundId:1, cfg:publicCfg(cfg)});
-    startRoundWithSeed(seed, 1, 1);
+    startRound(1, startAtLocal);
   }
   updateHUD();
 }
@@ -1173,12 +1315,15 @@ function publicCfg(cfg){
   return {garments:cfg.garments, rotations:cfg.rotations, half:cfg.half,
           theme:cfg.theme, targetScore:cfg.targetScore, totalRounds:0};
 }
-function startRoundWithSeed(seed, roundNum, roundId=null){
+function startRound(roundNum, startAtLocal=null){
+  const prep = (match.nextPrepared && match.nextPrepared.round===roundNum)
+    ? match.nextPrepared : prepareRound(roundNum);
+  match.nextPrepared = null;
   match.round = roundNum;
-  match.roundId = roundId ?? roundNum;
+  match.roundId = roundNum;
   match.locked = false; match.decided = false; match.errors = 0;
   match.hintStage = 0; match.hintPaid = false; match.frozenUntil = 0;
-  match.paused = false;
+  match.paused = false; match.resolving = false;
   $('hint-overlay').classList.add('hidden');
   $('hint-region').classList.add('hidden');
   $('freeze-pill').classList.add('hidden');
@@ -1186,30 +1331,30 @@ function startRoundWithSeed(seed, roundNum, roundId=null){
   $('btn-bell').classList.remove('frozen');
   $('active-stencil-wrapper').classList.remove('frozen');
   document.querySelectorAll('.garment-btn').forEach(b=>b.classList.remove('hint-glow'));
-
-  const {board, rand} = generateBoard(seed);
-  match.boardData = board;
-  const step = match.half ? 0.5 : 1;
-  const pos = () => Math.floor(rand() * (4/step + 1)) * step;
-  match.target = {
-    stencil: match.garments[Math.floor(rand()*match.garments.length)],
-    row: pos(), col: pos(),
-    rotation: match.rotations[Math.floor(rand()*match.rotations.length)]
-  };
-  /* jogador começa longe da resposta, nunca já acertando */
-  let guard = 0;
-  do {
-    match.player = {
-      stencil: match.garments[Math.floor(rand()*match.garments.length)],
-      row: Math.floor(rand()*5), col: Math.floor(rand()*5), rotation: 0
-    };
-    guard++;
-  } while (guard < 40 && isCorrect());
-  match.roundStart = performance.now();
-  renderBoard(); renderTarget(); renderStencil(); updateHUD();
+  match.boardData = prep.board;
+  match.target = prep.target;
+  match.player = {...prep.player};
+  const delay = startAtLocal ? Math.max(0, startAtLocal - Date.now()) : 0;
+  match.roundStart = performance.now() + delay;
+  if (match.round===1) match.totalStart = match.roundStart;
+  $('board-svg').innerHTML = prep.boardHTML;
+  renderTarget(prep.targetHTML);
+  renderStencil(); updateHUD();
   startClockLoop();
+  if (delay > 30){
+    match.locked = true;
+    showSticker('⏳','Prepare-se…','linear-gradient(135deg,#0284c7,#6366f1)');
+    later(()=>{ if (match.active && match.round===roundNum){ match.locked=false; } }, delay);
+  }
   if (match.mode==='bot') startBot();
-  else { $('opp-bar-fill').style.width = match.mode==='p2p' ? '100%' : '0%'; }
+  else { $('opp-bar-fill').style.transform = match.mode==='p2p' ? 'scaleX(1)' : 'scaleX(0)'; }
+  precomputeNextRound();
+}
+/* compatibilidade com chamadas antigas */
+function startRoundWithSeed(seed, roundNum, roundId=null){
+  match.matchSeed = seed;
+  match.nextPrepared = null;
+  startRound(roundNum);
 }
 function isCorrect(p = match.player){
   return p.stencil===match.target.stencil && p.row===match.target.row &&
@@ -1218,22 +1363,25 @@ function isCorrect(p = match.player){
 function renderBoard(){
   $('board-svg').innerHTML = boardSVG(match.boardData, match.theme, S.config.showGrid);
 }
-function renderTarget(){
+function targetSVGString(boardData, target){
   const colors = THEMES[match.theme].colors;
-  const {stencil,row,col,rotation} = match.target;
+  const {stencil,row,col,rotation} = target;
   const r0 = Math.floor(row), c0 = Math.floor(col);
   let sub='';
   for (let dr=0;dr<3;dr++) for (let dc=0;dc<3;dc++){
     const rr=r0+dr, cc=c0+dc;
-    if (rr<6 && cc<6) sub += tileSVG(match.boardData[rr][cc], dc*100, dr*100, 100, colors);
+    if (rr<6 && cc<6) sub += tileSVG(boardData[rr][cc], dc*100, dr*100, 100, colors);
   }
   const offX = (col-c0)*100, offY = (row-r0)*100;
-  $('target-svg').innerHTML = `
+  return `
     <defs><clipPath id="t-clip"><path d="${GARMENTS[stencil].path}"/></clipPath></defs>
     <rect x="2" y="2" width="196" height="196" rx="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="3"/>
     <g clip-path="url(#t-clip)"><g transform="rotate(${-rotation} 100 100) translate(${-offX} ${-offY})">${sub}</g></g>
     <path d="${GARMENTS[stencil].path}" fill="none" stroke="rgba(15,23,42,.35)" stroke-width="3.5" stroke-linejoin="round"/>`;
-  $('target-garment-label').textContent = GARMENTS[stencil].name;
+}
+function renderTarget(prebuiltHTML=null){
+  $('target-svg').innerHTML = prebuiltHTML || targetSVGString(match.boardData, match.target);
+  $('target-garment-label').textContent = GARMENTS[match.target.stencil].name;
   const box = $('target-card-box');
   box.classList.remove('card-pop'); void box.offsetWidth; box.classList.add('card-pop');
 }
@@ -1245,12 +1393,34 @@ function buildGarmentStrip(){
     b.setAttribute('aria-pressed','false');
     b.setAttribute('aria-label', `Molde ${GARMENTS[id].name} (tecla ${i+1})`);
     b.innerHTML = garmentIconSVG(id) + `<span>${GARMENTS[id].name}</span>`;
-    b.addEventListener('click', ()=>pickGarment(id));
+    bindPress(b, ()=>pickGarment(id), false);
     strip.appendChild(b);
   });
+  requestAnimationFrame(updateStripFades);
 }
+function updateStripFades(){
+  const strip = $('garment-strip'), wrap = $('garment-strip-wrap');
+  if (!strip || !wrap) return;
+  const max = strip.scrollWidth - strip.clientWidth;
+  wrap.classList.toggle('can-left', strip.scrollLeft > 4);
+  wrap.classList.toggle('can-right', max > 4 && strip.scrollLeft < max - 4);
+}
+function scrollSelectedGarmentIntoView(){
+  const strip = $('garment-strip');
+  const btn = strip?.querySelector(`.garment-btn[data-stencil="${match.player.stencil}"]`);
+  if (!strip || !btn) return;
+  const left = btn.offsetLeft, right = left + btn.offsetWidth;
+  if (left < strip.scrollLeft + 6)
+    strip.scrollTo({left: Math.max(0, left - 10), behavior:'smooth'});
+  else if (right > strip.scrollLeft + strip.clientWidth - 6)
+    strip.scrollTo({left: right - strip.clientWidth + 10, behavior:'smooth'});
+  setTimeout(updateStripFades, 320);
+}
+const plateCache = new Map();
 function renderStencil(){
-  $('active-stencil-svg').innerHTML = stencilPlateSVG(match.player.stencil, S.config.plate);
+  const key = match.player.stencil + '|' + S.config.plate;
+  if (!plateCache.has(key)) plateCache.set(key, stencilPlateSVG(match.player.stencil, S.config.plate));
+  $('active-stencil-svg').innerHTML = plateCache.get(key);
   updateStencilTransform();
   document.querySelectorAll('.garment-btn').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.stencil === match.player.stencil)));
@@ -1263,12 +1433,18 @@ function updateStencilTransform(){
 function updateHUD(){
   $('game-score-me').textContent = match.scoreMe;
   $('game-score-opp').textContent = match.scoreOpp;
-  $('score-me-name').textContent = playerName();
-  $('score-opp-name').textContent = oppName();
+  $('score-me-name').textContent = myScoreName();
+  $('score-opp-name').textContent = oppScoreName();
+  $('score-me-ico').textContent = S.profile.avatarType==='image' ? '🧵' : (S.profile.avatarValue || '🧵');
+  $('score-opp-ico').textContent = match.mode==='bot' ? BOTS[S.config.difficulty].icon
+    : match.mode==='p2p' ? ((p2p.oppProfile && p2p.oppProfile.avatarValue) || '⚡')
+    : match.mode==='daily' ? '📅' : '⏱️';
+  $('score-box').setAttribute('aria-label',
+    `Placar: ${playerName()} ${match.scoreMe} a ${match.scoreOpp} ${oppName()}`);
   $('game-target-cap').textContent =
     (match.mode==='solo'||match.mode==='daily') ? `/${match.totalRounds} rodadas` : `/${match.targetScore}`;
   $('game-status-text').textContent =
-    `Rodada ${match.round}` + (match.mode==='p2p' && p2p.pingMs ? ` · ${p2p.pingMs}ms` : '');
+    `Rodada ${match.round}` + (match.mode==='p2p' && p2p.pingMs ? ` · ${p2p.pingMs}ms${p2p.jitterMs!==null?' ±'+p2p.jitterMs:''}` : '');
   $('game-coins').textContent = S.stats.coins;
   $('hint-label').textContent = match.mode==='p2p' ? '—' : (match.hintPaid ? '›' : HINT_COST);
   $('btn-hint').disabled = match.mode==='p2p' || match.mode==='tutorial';
@@ -1289,13 +1465,17 @@ function startClockLoop(){
     if (!match.active) return;
     const now = performance.now();
     if (!match.paused){
-      $('round-clock').textContent = fmtS(now - match.roundStart);
-      if (match.mode==='solo'||match.mode==='daily')
-        $('total-clock').textContent = fmtS(now - match.totalStart);
+      const rc = fmtS(Math.max(0, now - match.roundStart));
+      if (rc !== match._rcShown){ match._rcShown = rc; $('round-clock').textContent = rc; }
+      if (match.mode==='solo'||match.mode==='daily'){
+        const tc = fmtS(Math.max(0, now - match.totalStart));
+        if (tc !== match._tcShown){ match._tcShown = tc; $('total-clock').textContent = tc; }
+      }
       if (match.mode==='bot' && !match.locked){
         const left = match.botDeadline - now;
-        $('opp-bar-fill').style.width = clamp((left/match.botTotal)*100,0,100) + '%';
-        $('opp-bar-time').textContent = left>0 ? fmtS(left) : '';
+        $('opp-bar-fill').style.transform = 'scaleX(' + clamp(left/match.botTotal,0,1) + ')';
+        const bt = left>0 ? fmtS(left) : '';
+        if (bt !== match._btShown){ match._btShown = bt; $('opp-bar-time').textContent = bt; }
         if (left<=0){ onRoundLose(`${BOTS[S.config.difficulty].icon} ${BOTS[S.config.difficulty].name} achou primeiro!`); return; }
       }
       if (match.frozenUntil > now){
@@ -1311,13 +1491,13 @@ function startClockLoop(){
 function startBot(){
   const bot = BOTS[S.config.difficulty];
   match.botTotal = bot.min + Math.random()*(bot.max-bot.min);
-  match.botDeadline = performance.now() + match.botTotal;
-  $('opp-bar-fill').style.width = '100%';
+  match.botDeadline = match.roundStart + match.botTotal;
+  $('opp-bar-fill').style.transform = 'scaleX(1)';
 }
 function pickGarment(id){
   if (!match.active || match.locked || isFrozen()) return;
   match.player.stencil = id;
-  renderStencil(); AudioFX.play('snap');
+  renderStencil(); scrollSelectedGarmentIntoView(); AudioFX.play('snap');
   tutorialCheck();
 }
 function rotateStencil(){
@@ -1335,7 +1515,7 @@ function awardRound(elapsed){
   S.stats.coins += total; match.coinsEarned += total;
   return {total, speedBonus, streakBonus};
 }
-function onRoundWin(source='bell'){
+function onRoundWin(source='bell', advanceMs=null){
   if (match.decided) return;
   match.decided = true; match.locked = true;
   const elapsed = performance.now() - match.roundStart;
@@ -1346,24 +1526,27 @@ function onRoundWin(source='bell'){
   if (!S.stats.bestRoundMs || elapsed < S.stats.bestRoundMs) S.stats.bestRoundMs = Math.round(elapsed);
   const award = match.mode==='tutorial' ? {total:0} : awardRound(elapsed);
   match.history.push({round:match.round, result:'win', ms:Math.round(elapsed), coins:award.total});
-  saveState(); updateHUD();
-  AudioFX.play('bell'); buzz([40,40,80]); launchConfetti();
+  match.decidedAt = performance.now();
+  saveSoon(); updateHUD();
+  AudioFX.play('bell'); buzz([40,40,80]);
+  requestAnimationFrame(launchConfetti);
   showSticker('🎉', award.total ? `CRAVOU! +${award.total} 🪙` : 'CRAVOU!');
-  if (match.mode==='tutorial'){ later(finishTutorial, 1300); return; }
-  later(advanceAfterRound, 1250);
+  if (match.mode==='tutorial'){ later(finishTutorial, 1000); return; }
+  scheduleAdvance(advanceMs ?? 900);
 }
-function onRoundLose(msg){
+function onRoundLose(msg, advanceMs=null){
   if (match.decided) return;
   match.decided = true; match.locked = true;
   const elapsed = performance.now() - match.roundStart;
   match.scoreOpp += 1;
   S.stats.streak = 0;
   match.history.push({round:match.round, result:'lose', ms:Math.round(elapsed), coins:0});
-  saveState(); updateHUD();
+  match.decidedAt = performance.now();
+  saveSoon(); updateHUD();
   AudioFX.play('error'); buzz(120);
   showSticker('😅', msg || 'Passou perto!', 'linear-gradient(135deg,#e11d48,#f97316)');
   showExactHint();
-  later(advanceAfterRound, 1700);
+  scheduleAdvance(advanceMs ?? 1250);
 }
 function showExactHint(){
   const o = $('hint-overlay');
@@ -1371,53 +1554,65 @@ function showExactHint(){
   o.style.top = (match.target.row * 100/6) + '%';
   o.classList.remove('hidden');
 }
+function scheduleAdvance(ms){
+  if (match.advanceTimer) clearTimeout(match.advanceTimer);
+  match.advanceTimer = later(()=>{ match.advanceTimer = 0; advanceAfterRound(); }, ms);
+}
+function skipCelebration(){
+  /* fora do P2P, tocar durante a comemoração pula para a próxima rodada;
+     no P2P os dois largam juntos no horário agendado, sem vantagem */
+  if (!match.decided || match.mode==='p2p' || match.mode==='tutorial') return;
+  if (performance.now() - match.decidedAt < 350) return;
+  if (match.advanceTimer){ clearTimeout(match.advanceTimer); match.timers.delete(match.advanceTimer); match.advanceTimer = 0; }
+  advanceAfterRound();
+}
 function advanceAfterRound(){
   if (!match.active) return;
   if (match.mode==='solo' || match.mode==='daily'){
     if (match.round >= match.totalRounds){ showSummary(); return; }
-    const next = match.round + 1;
-    const seed = match.mode==='daily'
-      ? hashSeed('desafio-'+match.dailyDate+'-'+next)
-      : Math.floor(Math.random()*1e9);
-    startRoundWithSeed(seed, next);
+    startRound(match.round + 1);
     return;
   }
   if (match.scoreMe >= match.targetScore || match.scoreOpp >= match.targetScore){
     showSummary(); return;
   }
-  if (match.mode==='p2p'){
-    if (p2p.isHost){
-      const seed = Math.floor(Math.random()*1e9), next = match.round+1;
-      p2pSend({type:'round', seed, round:next, roundId:next});
-      startRoundWithSeed(seed, next, next);
-    }
-    /* convidado aguarda a mensagem 'round' do anfitrião */
-    return;
-  }
-  startRoundWithSeed(Math.floor(Math.random()*1e9), match.round+1);
+  /* P2P: a semente da próxima rodada deriva da semente da partida;
+     os dois avançam localmente no horário agendado, sem mensagem na rede */
+  startRound(match.round + 1, match.nextStartAtLocal || null);
+  match.nextStartAtLocal = null;
 }
-function claimBell(){
-  if (!match.active || match.locked || match.paused) return;
+function claimBell(atMs){
+  const at = atMs || performance.now();
+  if (!match.active || match.paused) return;
+  if (match.decided){ skipCelebration(); return; }
+  if (match.locked) return;
   if (isFrozen()){ buzz(30); return; }
   const bell = $('btn-bell');
   bell.classList.add('pressed');
   setTimeout(()=>bell.classList.remove('pressed'), 130);
+  requestAnimationFrame((ts)=>{ latency.bell.push(ts-at); if (latency.bell.length>60) latency.bell.shift(); });
   if (match.mode==='tutorial' && match.tutorialStep < 4){
     showSticker('🎓','Siga o passo do tutorial','linear-gradient(135deg,#0284c7,#6366f1)');
     return;
   }
   if (isCorrect()){
     if (match.mode==='p2p'){
+      /* feedback provisório imediato; a decisão final é por timestamp */
+      match.locked = true; match.resolving = true;
+      AudioFX.play('bell'); buzz([30,30,60]);
+      showSticker('🔔','Bateu! Conferindo…','linear-gradient(135deg,#0284c7,#6366f1)');
+      const epochAt = Date.now() - (performance.now() - at);
       if (p2p.isHost){
-        p2pSend({type:'verdict', roundId:match.roundId, winner:'host'});
-        onRoundWin();
+        p2p.hostClaimAt = epochAt;
+        /* janela curta p/ um claim do convidado com toque anterior chegar */
+        const windowMs = clamp(((p2p.bestRtt || 100)/2) + 50, 70, 320);
+        p2p.resolveTimer = setTimeout(()=>hostResolveClaim(), windowMs);
       } else {
-        match.locked = true;
-        showSticker('⏳','Conferindo com o anfitrião…','linear-gradient(135deg,#0284c7,#6366f1)');
-        p2pSend({type:'claim', roundId:match.roundId, stencil:match.player.stencil,
-                 row:match.player.row, col:match.player.col, rotation:match.player.rotation});
+        const msg = {type:'claim', r:match.roundId, s:match.player.stencil,
+                     x:match.player.col, y:match.player.row, g:match.player.rotation, at:epochAt};
+        sendClaimTriplicate(msg);
         later(()=>{ if (match.active && !match.decided && match.locked){
-          match.locked=false;
+          match.locked=false; match.resolving=false;
           showSticker('⚠️','Sem resposta do anfitrião','linear-gradient(135deg,#d97706,#e11d48)');
         }}, 6000);
       }
@@ -1426,7 +1621,7 @@ function claimBell(){
   }
   /* campainha errada: congela 1,5s */
   match.errors += 1;
-  S.stats.streak = 0; saveState();
+  S.stats.streak = 0; saveSoon();
   match.frozenUntil = performance.now() + FREEZE_MS;
   bell.classList.add('frozen','animate-shake');
   $('active-stencil-wrapper').classList.add('frozen');
@@ -1572,12 +1767,13 @@ function leaveToLobby(notifyPeer=true){
 /* ---------- Arrastar, tocar e teclado ---------- */
 (function setupDrag(){
   const stage = $('board-stage'), wrap = $('active-stencil-wrapper');
-  let dragging = false, dragOffsetX = 0, dragOffsetY = 0;
+  let dragging = false, dragOffsetX = 0, dragOffsetY = 0, rect = null;
+  let pending = null, rafId = 0;
   const snap = (clientX, clientY) => {
-    const rect = stage.getBoundingClientRect(), cell = rect.width/6;
+    const r = stage.getBoundingClientRect(), cell = r.width/6;
     const step = match.half ? 0.5 : 1;
-    const col = clamp(Math.round(((clientX-rect.left)/cell - 1)/step)*step, 0, 4);
-    const row = clamp(Math.round(((clientY-rect.top)/cell - 1)/step)*step, 0, 4);
+    const col = clamp(Math.round(((clientX-r.left)/cell - 1)/step)*step, 0, 4);
+    const row = clamp(Math.round(((clientY-r.top)/cell - 1)/step)*step, 0, 4);
     if (col!==match.player.col || row!==match.player.row){
       match.player.col = col; match.player.row = row;
       updateStencilTransform(); AudioFX.play('snap');
@@ -1585,42 +1781,58 @@ function leaveToLobby(notifyPeer=true){
     }
   };
   wrap.addEventListener('pointerdown', (e)=>{
-    if (!match.active || match.locked || match.paused || isFrozen()) return;
+    if (!match.active || match.paused) return;
+    if (match.decided){ skipCelebration(); return; }
+    if (match.locked || isFrozen()) return;
     e.preventDefault();
     dragging = true;
-    const rect = stage.getBoundingClientRect(), w = rect.width/3;
+    rect = stage.getBoundingClientRect();
     dragOffsetX = e.clientX - rect.left - match.player.col*(rect.width/6);
     dragOffsetY = e.clientY - rect.top - match.player.row*(rect.height/6);
     wrap.classList.add('dragging');
     try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
-    void w;
   });
   wrap.addEventListener('pointermove', (e)=>{
-    if (!dragging) return;
+    if (!dragging || !rect) return;
     e.preventDefault();
-    const rect = stage.getBoundingClientRect(), w = rect.width/3;
-    const x = clamp(e.clientX - rect.left - dragOffsetX, 0, rect.width - w);
-    const y = clamp(e.clientY - rect.top - dragOffsetY, 0, rect.height - w);
-    wrap.style.transform = `translate(${x}px, ${y}px)`;
+    pending = {x:e.clientX, y:e.clientY, at:e.timeStamp || performance.now()};
+    if (rafId) return;
+    rafId = requestAnimationFrame(()=>{
+      rafId = 0;
+      if (!pending || !dragging) return;
+      const w = rect.width/3;
+      const x = clamp(pending.x - rect.left - dragOffsetX, 0, rect.width - w);
+      const y = clamp(pending.y - rect.top - dragOffsetY, 0, rect.height - w);
+      wrap.style.transform = `translate(${x}px, ${y}px)`;
+      latency.drag.push(performance.now() - pending.at);
+      if (latency.drag.length > 120) latency.drag.shift();
+      pending = null;
+    });
   });
   const endDrag = (e)=>{
     if (!dragging) return;
-    dragging = false;
+    dragging = false; pending = null;
+    if (rafId) cancelAnimationFrame(rafId), rafId = 0;
     wrap.classList.remove('dragging');
     try{ wrap.releasePointerCapture(e.pointerId); }catch(err){}
-    const rect = stage.getBoundingClientRect(), cell = rect.width/6;
+    const r = rect || stage.getBoundingClientRect(), cell = r.width/6;
     const step = match.half ? 0.5 : 1;
-    match.player.col = clamp(Math.round(((e.clientX-rect.left-dragOffsetX)/cell)/step)*step, 0, 4);
-    match.player.row = clamp(Math.round(((e.clientY-rect.top-dragOffsetY)/cell)/step)*step, 0, 4);
+    match.player.col = clamp(Math.round(((e.clientX-r.left-dragOffsetX)/cell)/step)*step, 0, 4);
+    match.player.row = clamp(Math.round(((e.clientY-r.top-dragOffsetY)/cell)/step)*step, 0, 4);
+    rect = null;
     updateStencilTransform(); AudioFX.play('snap'); buzz(12);
     tutorialCheck();
   };
   wrap.addEventListener('pointerup', endDrag);
   wrap.addEventListener('pointercancel', ()=>{
-    dragging = false; wrap.classList.remove('dragging'); updateStencilTransform();
+    dragging = false; pending = null; rect = null;
+    if (rafId) cancelAnimationFrame(rafId), rafId = 0;
+    wrap.classList.remove('dragging'); updateStencilTransform();
   });
   stage.addEventListener('pointerdown', (e)=>{
-    if (!match.active || match.locked || match.paused || isFrozen() || dragging) return;
+    if (!match.active || match.paused || dragging) return;
+    if (match.decided){ skipCelebration(); return; }
+    if (match.locked || isFrozen()) return;
     if (e.target === wrap || wrap.contains(e.target)) return;
     snap(e.clientX, e.clientY);
   });
@@ -1707,7 +1919,7 @@ function startTutorial(){
   match.roundStart=performance.now();
   match.tutorialStep=1;
   renderBoard(); renderTarget(); renderStencil(); updateHUD(); startClockLoop();
-  $('opp-bar-fill').style.width='0%';
+  $('opp-bar-fill').style.transform='scaleX(0)';
   $('tutorial-card').classList.remove('hidden');
   $('opp-bar-wrap').classList.add('hidden');
   $('screen-game').classList.add('with-tutorial');
@@ -1749,10 +1961,18 @@ function finishTutorial(){
 
 /* ---------- P2P (PeerJS sob demanda, estados honestos) ---------- */
 const p2p = {
-  peer:null, conn:null, roomCode:null, isHost:false,
+  peer:null, conn:null, fastConn:null, warmPeer:null, roomCode:null, isHost:false,
   oppName:'', oppProfile:null, meReady:false, oppReady:false,
-  pingMs:null, pingTimer:null, creating:false, joining:false
+  pingMs:null, bestRtt:null, jitterMs:null, clockOffset:0, pingTimer:null,
+  creating:false, joining:false,
+  hostClaimAt:0, guestClaimAt:0, guestClaimRound:0, resolveTimer:0,
+  lastReactionSent:0, lastReactionRecv:0
 };
+const ICE_CONFIG = {config:{iceServers:[
+  {urls:'stun:stun.l.google.com:19302'},
+  {urls:'stun:stun1.l.google.com:19302'},
+  {urls:'stun:stun.cloudflare.com:3478'}
+]}};
 let peerJsPromise = null;
 function loadPeerJS(){
   if (window.Peer) return Promise.resolve();
@@ -1766,6 +1986,22 @@ function loadPeerJS(){
     document.head.appendChild(s);
   });
   return peerJsPromise;
+}
+/* pré-carrega o PeerJS em segundo plano e aquece a conexão com o broker
+   ao escolher Sala P2P: criar/entrar não paga download nem handshake */
+function preloadPeerJS(){
+  const run = ()=>loadPeerJS().catch(()=>{});
+  if (window.requestIdleCallback) requestIdleCallback(run, {timeout:2500});
+  else setTimeout(run, 1200);
+}
+async function warmBroker(){
+  try{ await loadPeerJS(); }catch(e){ return; }
+  if (p2p.peer || p2p.warmPeer || p2p.conn) return;
+  try{
+    const warm = new Peer(ICE_CONFIG);
+    p2p.warmPeer = warm;
+    warm.on('error', ()=>{ if (p2p.warmPeer===warm) p2p.warmPeer=null; });
+  }catch(e){}
 }
 function p2pStatus(text, kind=''){
   const el = $('p2p-status');
@@ -1801,6 +2037,8 @@ async function createRoom(attempt=1){
   if (p2p.creating) return;
   p2p.creating = true;
   p2pLeave(false);
+  try{ p2p.warmPeer && p2p.warmPeer.destroy(); }catch(e){}
+  p2p.warmPeer = null;
   p2p.isHost = true; p2p.meReady=false; p2p.oppReady=false; p2p.oppName=''; p2p.oppProfile=null;
   $('created-room-box').classList.add('hidden');
   p2pStatus('Abrindo a sala… o código aparece quando ela estiver pronta.');
@@ -1811,7 +2049,7 @@ async function createRoom(attempt=1){
     return;
   }
   const code = randomCode();
-  const peer = new Peer('estilo-rush-' + code);
+  const peer = new Peer('estilo-rush-' + code, ICE_CONFIG);
   p2p.peer = peer;
   const openTimeout = setTimeout(()=>{
     if (p2p.peer===peer && !p2p.roomCode){
@@ -1853,7 +2091,8 @@ async function joinRoom(code){
     p2pStatus('Não consegui carregar o modo P2P (sem internet?). Confira a conexão e tente de novo.','err');
     return;
   }
-  const peer = new Peer();
+  const peer = (p2p.warmPeer && !p2p.warmPeer.destroyed) ? p2p.warmPeer : new Peer(ICE_CONFIG);
+  p2p.warmPeer = null;
   p2p.peer = peer;
   let settled = false;
   const fail = (msg)=>{
@@ -1863,11 +2102,13 @@ async function joinRoom(code){
     if (p2p.peer===peer) p2p.peer=null;
   };
   const timer = setTimeout(()=>fail(`Não achei a sala ${code} a tempo. Confira o código, peça para o amigo criar a sala de novo e tente outra vez.`), 15000);
-  peer.on('open', ()=>{
-    const conn = peer.connect('estilo-rush-' + code, {serialization:'json', reliable:true});
+  const doConnect = ()=>{
+    const conn = peer.connect('estilo-rush-' + code,
+      {serialization:'json', reliable:true, metadata:{kind:'ctl'}});
     conn.on('open', ()=>{ settled=true; clearTimeout(timer); p2p.joining=false; p2p.roomCode=code; });
     setupConn(conn);
-  });
+  };
+  if (peer.open) doConnect(); else peer.on('open', doConnect);
   peer.on('error', (err)=>{
     clearTimeout(timer);
     if (err && err.type==='peer-unavailable')
@@ -1875,7 +2116,34 @@ async function joinRoom(code){
     else fail('Erro de conexão (' + ((err&&err.type)||'rede') + '). Tente de novo.');
   });
 }
+function p2pSendFast(data){
+  try{
+    if (p2p.fastConn && p2p.fastConn.open){ p2p.fastConn.send(data); return true; }
+  }catch(e){}
+  p2pSend(data); return false;
+}
+/* claim vai 3x pelo canal leve (sem retransmissão do WebRTC);
+   o anfitrião deduplica por rodada */
+function sendClaimTriplicate(msg){
+  p2pSendFast(msg);
+  setTimeout(()=>p2pSendFast(msg), 45);
+  setTimeout(()=>p2pSendFast(msg), 100);
+}
+function sendPing(){
+  p2pSendFast({type:'ping', t:Date.now()});
+}
 function setupConn(conn){
+  const kind = (conn.metadata && conn.metadata.kind) || 'ctl';
+  if (kind === 'fast'){
+    if (p2p.fastConn && p2p.fastConn.open && p2p.fastConn !== conn){
+      try{ conn.close(); }catch(e){} return;
+    }
+    p2p.fastConn = conn;
+    conn.on('data', onP2PData);
+    conn.on('close', ()=>{ if (p2p.fastConn===conn) p2p.fastConn=null; });
+    conn.on('error', ()=>{ if (p2p.fastConn===conn) p2p.fastConn=null; });
+    return;
+  }
   if (p2p.conn && p2p.conn.open && p2p.conn !== conn){
     try{ conn.close(); }catch(e){}  /* sala é para 2 jogadores */
     return;
@@ -1884,8 +2152,17 @@ function setupConn(conn){
   conn.on('open', ()=>{
     p2pStatus('Conectado ✔ Vocês dois apertam “Estou pronto” e o anfitrião inicia.', 'ok');
     p2pSend({type:'hello', profile:myPublicProfile()});
+    /* canal rápido separado: claim/ping sem retransmissão nem ordem */
+    if (!p2p.isHost && p2p.peer && p2p.roomCode){
+      try{
+        const fast = p2p.peer.connect('estilo-rush-' + p2p.roomCode,
+          {serialization:'json', reliable:false, metadata:{kind:'fast'}});
+        setupConn(fast);
+      }catch(e){}
+    }
     clearInterval(p2p.pingTimer);
-    p2p.pingTimer = setInterval(()=>p2pSend({type:'ping', t:Date.now()}), 2000);
+    sendPing();
+    p2p.pingTimer = setInterval(sendPing, 1000);
     syncP2PPlayers();
   });
   conn.on('data', onP2PData);
@@ -1893,7 +2170,7 @@ function setupConn(conn){
     if (p2p.conn !== conn) return;
     clearInterval(p2p.pingTimer);
     const wasInMatch = match.active && match.mode==='p2p';
-    p2p.conn = null; p2p.oppReady=false; p2p.meReady=false;
+    p2p.conn = null; p2p.fastConn = null; p2p.oppReady=false; p2p.meReady=false;
     if (wasInMatch){
       clearTimers(); match.active=false;
       showSticker('⚠️','O oponente saiu da partida','linear-gradient(135deg,#d97706,#e11d48)');
@@ -1904,6 +2181,22 @@ function setupConn(conn){
   };
   conn.on('close', onGone);
   conn.on('error', onGone);
+}
+/* decisão do anfitrião por timestamp do toque corrigido pelo offset de relógio */
+function hostResolveClaim(){
+  if (p2p.resolveTimer){ clearTimeout(p2p.resolveTimer); p2p.resolveTimer = 0; }
+  if (!p2p.isHost || match.mode!=='p2p' || match.decided) return;
+  const guestWon = p2p.guestClaimAt && (!p2p.hostClaimAt || p2p.guestClaimAt < p2p.hostClaimAt);
+  const winner = guestWon ? 'guest' : 'host';
+  const nextAt = Date.now() + 950;
+  match.nextStartAtLocal = nextAt;
+  const verdict = {type:'verdict', r:match.roundId, winner, nextAt};
+  p2pSend(verdict); p2pSendFast(verdict);
+  match.resolving = false;
+  const advanceMs = Math.max(300, nextAt - Date.now());
+  if (guestWon) onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`, advanceMs);
+  else onRoundWin('bell', advanceMs);
+  p2p.hostClaimAt = 0; p2p.guestClaimAt = 0;
 }
 function onP2PData(d){
   if (!d || typeof d!=='object') return;
@@ -1920,48 +2213,97 @@ function onP2PData(d){
     case 'start':
       if (!p2p.isHost && d.cfg){
         p2p.meReady=false; p2p.oppReady=false;
-        startMatch('p2p', {...d.cfg, seed:d.seed, roundId:d.roundId});
+        /* startAt vem no relógio do anfitrião; converte p/ o meu */
+        const startAtLocal = d.startAt ? d.startAt - (p2p.clockOffset || 0) : null;
+        startMatch('p2p', {...d.cfg, seed:d.seed, roundId:d.roundId}, startAtLocal);
       }
-      break;
-    case 'round':
-      if (!p2p.isHost && match.mode==='p2p')
-        startRoundWithSeed(d.seed, d.round, d.roundId);
       break;
     case 'claim': {
       if (!p2p.isHost || match.mode!=='p2p' || match.decided) break;
-      if (d.roundId !== match.roundId) break;  /* reivindicação de rodada antiga: ignora */
-      const valid = d.stencil===match.target.stencil && d.row===match.target.row &&
-                    d.col===match.target.col && d.rotation===match.target.rotation;
-      if (valid){
-        p2pSend({type:'verdict', roundId:match.roundId, winner:'guest'});
-        onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`);
-      } else {
-        p2pSend({type:'verdict', roundId:match.roundId, winner:'invalid'});
+      const roundId = d.r ?? d.roundId;
+      if (roundId !== match.roundId) break;  /* rodada antiga: ignora */
+      if (p2p.guestClaimRound === roundId && p2p.guestClaimAt) break;  /* duplicado do triplo envio */
+      const valid = (d.s ?? d.stencil)===match.target.stencil &&
+                    (d.x ?? d.col)===match.target.col &&
+                    (d.y ?? d.row)===match.target.row &&
+                    (d.g ?? d.rotation)===match.target.rotation;
+      if (!valid){
+        p2pSend({type:'verdict', r:roundId, winner:'invalid'});
+        break;
       }
+      /* toque do convidado no meu relógio, com teto anti-backdating:
+         não pode ser anterior à chegada menos o trânsito plausível */
+      const arrival = Date.now();
+      let tapAt = (d.at || arrival) - (p2p.clockOffset || 0);
+      const maxTransit = ((p2p.bestRtt || 120)/2) + clamp(p2p.jitterMs ?? 10, 10, 60);
+      tapAt = clamp(tapAt, arrival - maxTransit, arrival);
+      p2p.guestClaimAt = tapAt;
+      p2p.guestClaimRound = roundId;
+      /* se eu ainda não bati, o toque dele foi antes do meu próximo toque:
+         decide já, sem esperar. Se eu já bati, compara os timestamps. */
+      hostResolveClaim();
       break;
     }
-    case 'verdict':
-      if (p2p.isHost || match.mode!=='p2p' || d.roundId!==match.roundId || match.decided) break;
-      if (d.winner==='guest') onRoundWin();
-      else if (d.winner==='host') onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`);
-      else { match.locked=false; showSticker('❄️','O anfitrião não validou','linear-gradient(135deg,#d97706,#e11d48)'); }
+    case 'verdict': {
+      const roundId = d.r ?? d.roundId;
+      if (p2p.isHost || match.mode!=='p2p' || roundId!==match.roundId || match.decided) break;
+      match.resolving = false;
+      if (d.winner==='invalid'){
+        match.locked=false;
+        showSticker('❄️','O anfitrião não validou','linear-gradient(135deg,#d97706,#e11d48)');
+        break;
+      }
+      const nextAtLocal = d.nextAt ? d.nextAt - (p2p.clockOffset || 0) : null;
+      match.nextStartAtLocal = nextAtLocal;
+      const advanceMs = nextAtLocal ? clamp(nextAtLocal - Date.now(), 300, 1800) : null;
+      if (d.winner==='guest') onRoundWin('bell', advanceMs);
+      else if (d.winner==='host') onRoundLose(`${p2p.oppName||'Oponente'} bateu primeiro!`, advanceMs);
       break;
-    case 'sticker':
+    }
+    case 'sticker': {
+      const now = performance.now();
+      if (now - p2p.lastReactionRecv < 500) break;  /* reação não compete com claim */
+      p2p.lastReactionRecv = now;
       showSticker(String(d.emoji||'☺').slice(0,4), String(d.text||'').slice(0,40),
                   'linear-gradient(135deg,#4f46e5,#0284c7)');
       break;
+    }
     case 'leave':
       showSticker('👋',`${p2p.oppName||'O oponente'} saiu da sala`,'linear-gradient(135deg,#475569,#334155)');
       if (match.active && match.mode==='p2p'){ clearTimers(); match.active=false; later(()=>leaveToLobby(false),1100); }
-      p2p.conn=null; p2p.oppReady=false; p2p.meReady=false;
+      p2p.conn=null; p2p.fastConn=null; p2p.oppReady=false; p2p.meReady=false;
       p2pStatus('O oponente saiu. Crie uma sala nova ou entre com outro código.');
       syncP2PPlayers();
       break;
-    case 'ping': p2pSend({type:'pong', t:d.t}); break;
-    case 'pong':
-      p2p.pingMs = Math.max(1, Date.now()-d.t);
-      if (match.active && match.mode==='p2p') updateHUD();
+    case 'ping': {
+      const recv = Date.now();
+      p2pSendFast({type:'pong', t:d.t, rt:recv, st:Date.now()});
       break;
+    }
+    case 'pong': {
+      const now = Date.now();
+      const rtt = Math.max(1, (now - d.t) - ((d.st||d.rt||now) - (d.rt||now)));
+      /* offset = relógio do outro - meu relógio (amostra de menor RTT manda) */
+      const offset = (((d.rt||now) - d.t) + ((d.st||now) - now)) / 2;
+      if (p2p.pingMs !== null)
+        p2p.jitterMs = p2p.jitterMs === null ? Math.abs(rtt - p2p.pingMs)
+          : Math.round(p2p.jitterMs*0.7 + Math.abs(rtt - p2p.pingMs)*0.3);
+      p2p.pingMs = rtt;
+      if (!p2p.bestRtt || rtt <= p2p.bestRtt + 15){
+        if (!p2p.bestRtt || rtt < p2p.bestRtt) p2p.bestRtt = rtt;
+        p2p.clockOffset = offset;
+      }
+      updateNetHud();
+      break;
+    }
+  }
+}
+function updateNetHud(){
+  const label = p2p.pingMs ? `${p2p.pingMs}ms${p2p.jitterMs!==null ? ' ±'+p2p.jitterMs : ''}` : '';
+  const el = $('p2p-net');
+  if (el) el.textContent = label ? `📶 Ping ${label}` : '';
+  if (match.active && match.mode==='p2p'){
+    $('game-status-text').textContent = `Rodada ${match.round}` + (label ? ` · ${label}` : '');
   }
 }
 function maybeAutoRematch(){
@@ -1974,10 +2316,13 @@ function maybeAutoRematch(){
 function p2pLeave(notify){
   if (notify) p2pSend({type:'leave'});
   clearInterval(p2p.pingTimer);
+  if (p2p.resolveTimer){ clearTimeout(p2p.resolveTimer); p2p.resolveTimer=0; }
+  try{ p2p.fastConn && p2p.fastConn.close(); }catch(e){}
   try{ p2p.conn && p2p.conn.close(); }catch(e){}
   try{ p2p.peer && p2p.peer.destroy(); }catch(e){}
-  p2p.conn=null; p2p.peer=null; p2p.roomCode=null;
-  p2p.meReady=false; p2p.oppReady=false; p2p.pingMs=null;
+  p2p.conn=null; p2p.fastConn=null; p2p.peer=null; p2p.roomCode=null;
+  p2p.meReady=false; p2p.oppReady=false; p2p.pingMs=null; p2p.bestRtt=null;
+  p2p.jitterMs=null; p2p.clockOffset=0; p2p.hostClaimAt=0; p2p.guestClaimAt=0; p2p.guestClaimRound=0;
   $('created-room-box').classList.add('hidden');
 }
 
@@ -2025,6 +2370,7 @@ function buildAvatarGrid(){
 function bindUI(){
   document.querySelectorAll('.mode-card').forEach(b=>b.addEventListener('click', ()=>{
     S.config.mode = b.dataset.mode; saveState(); syncLobby();
+    if (S.config.mode==='p2p') warmBroker();
   }));
   document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click', ()=>{
     S.config.difficulty = b.dataset.diff; saveState(); syncLobby();
@@ -2088,9 +2434,10 @@ function bindUI(){
     showSticker('🧹','Tudo zerado. Bom recomeço!','linear-gradient(135deg,#475569,#334155)');
   });
   /* partida */
-  $('btn-rotate').addEventListener('click', rotateStencil);
-  $('btn-bell').addEventListener('click', claimBell);
-  $('btn-hint').addEventListener('click', useHint);
+  bindPress($('btn-rotate'), (at)=>{ rotateStencil();
+    requestAnimationFrame((ts)=>{ latency.rotate.push(ts-at); if (latency.rotate.length>60) latency.rotate.shift(); }); });
+  bindPress($('btn-bell'), (at)=>claimBell(at));
+  bindPress($('btn-hint'), ()=>useHint());
   $('btn-back-lobby').addEventListener('click', ()=>{
     if (match.mode==='tutorial'){ leaveToLobby(false); return; }
     if (match.active){
@@ -2114,7 +2461,10 @@ function bindUI(){
   document.querySelectorAll('.react-btn, #reaction-popover button').forEach(b=>b.addEventListener('click', ()=>{
     const [emoji,text]=b.dataset.react.split('|');
     showSticker(emoji,text,'linear-gradient(135deg,#4f46e5,#0284c7)');
-    if (match.mode==='p2p') p2pSend({type:'sticker', emoji, text});
+    if (match.mode==='p2p' && performance.now() - p2p.lastReactionSent >= 800){
+      p2p.lastReactionSent = performance.now();
+      p2pSend({type:'sticker', emoji, text});
+    }
     $('reaction-popover').classList.add('hidden');
   }));
   $('btn-rematch').addEventListener('click', ()=>{
@@ -2205,7 +2555,11 @@ function bindUI(){
 }
 
 /* ---------- Início ---------- */
+$('garment-strip').addEventListener('scroll', updateStripFades, {passive:true});
+window.addEventListener('resize', updateStripFades);
 loadState();
+preloadPeerJS();
+if (S.config.mode==='p2p') warmBroker();
 buildAvatarGrid();
 bindUI();
 syncLobby();
@@ -2222,9 +2576,10 @@ syncLobby();
 /* gancho de teste do simulador (só com ?debug=1 na URL) */
 if (new URLSearchParams(location.search).has('debug')){
   window.__ER__ = {
-    state:()=>JSON.parse(JSON.stringify({S, match:{...match, timers:undefined, raf:undefined}, p2p:{...p2p, peer:undefined, conn:undefined, pingTimer:undefined}})),
+    state:()=>JSON.parse(JSON.stringify({S, match:{...match, timers:undefined, raf:undefined, nextPrepared: match.nextPrepared ? {round:match.nextPrepared.round, seed:match.nextPrepared.seed} : null}, p2p:{...p2p, peer:undefined, conn:undefined, fastConn:undefined, warmPeer:undefined, pingTimer:undefined, resolveTimer:undefined}, latency})),
     setCoins:(n)=>{ S.stats.coins=n; saveState(); syncLobby(); },
-    setCorrect:(n)=>{ S.stats.totalCorrect=n; saveState(); syncLobby(); }
+    setCorrect:(n)=>{ S.stats.totalCorrect=n; saveState(); syncLobby(); },
+    matchRef:match, p2pRef:p2p, p2pData:onP2PData, claimBell
   };
 }
 </script>
