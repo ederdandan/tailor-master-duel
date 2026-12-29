@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f172a">
 <meta name="description" content="ESTILO RUSH: Duel — duelo de agilidade visual com moldes de roupa, bot, sala P2P, contrarrelógio e desafio do dia.">
-<title>ESTILO RUSH: Duel — Simulador v2.3</title>
+<title>ESTILO RUSH: Duel — Simulador v2.4</title>
 <style>
 :root{
   --bg:#0f172a; --bg2:#111c33; --card:rgba(30,41,59,.94); --card2:#1e293b; --border:#3b4c68;
@@ -69,12 +69,24 @@ input{font:inherit}
 .hero p{margin:0;color:var(--muted);font-size:.92em;line-height:1.35}
 .guest-banner{display:flex;gap:10px;align-items:center;padding:12px 14px;border-color:var(--amber)}
 .guest-banner p{margin:0;flex:1;font-size:.92em}
-.mode-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.mode-card{padding:14px 10px;border-radius:var(--radius);border:2px solid var(--border);background:var(--card);text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;box-shadow:var(--shadow)}
-.mode-card .mode-ico{font-size:30px;line-height:1}
-.mode-card .mode-name{font-weight:800;font-size:1.02em}
-.mode-card .mode-desc{color:var(--muted);font-size:.8em;line-height:1.25}
-.mode-card[aria-pressed="true"]{border-color:var(--orange);background:linear-gradient(180deg,rgba(249,115,22,.28),rgba(249,115,22,.12))}
+.mode-grid{display:flex;flex-direction:column;gap:7px}
+.mode-card{padding:11px 14px;border-radius:16px;border:2px solid var(--border);background:var(--card);text-align:left;display:flex;align-items:center;gap:12px;box-shadow:var(--shadow);width:100%}
+.mode-card .mode-ico{font-size:24px;line-height:1;flex-shrink:0;width:30px;text-align:center}
+.mode-card .mode-txt{flex:1;min-width:0}
+.mode-card .mode-name{font-weight:800;font-size:1em;display:block}
+.mode-card .mode-desc{color:var(--muted);font-size:.8em;line-height:1.25;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-card .mode-check{flex-shrink:0;width:22px;height:22px;border-radius:99px;border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.75em;color:transparent}
+.mode-card[aria-pressed="true"]{border-color:var(--orange);background:linear-gradient(90deg,rgba(249,115,22,.26),rgba(249,115,22,.10))}
+.mode-card[aria-pressed="true"] .mode-check{background:var(--orange);border-color:var(--orange);color:#1c1005;font-weight:900}
+.mode-summary{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:10px 14px;border-radius:14px;border:1.5px dashed var(--border);background:var(--card);font-weight:700;font-size:.9em}
+.mode-summary .ms-val{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mode-summary .ms-go{color:var(--muted);font-size:.85em;flex-shrink:0}
+.howto-link{align-self:center;color:var(--muted);font-weight:700;font-size:.92em;padding:8px 14px;text-decoration:underline;text-underline-offset:3px}
+.set-section{margin:18px 0 2px;font-size:.8em;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+.set-section:first-child{margin-top:2px}
+.set-row.info{cursor:default}
+.level-bar{height:10px;border-radius:99px;background:rgba(148,163,184,.25);overflow:hidden;margin-top:8px}
+.level-fill{height:100%;background:linear-gradient(90deg,var(--green),var(--sky));border-radius:99px;transition:width .4s}
 .mode-extra{padding:12px 14px}
 .mode-extra .row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .seg{display:flex;gap:6px;flex-wrap:wrap}
@@ -218,11 +230,11 @@ input{font:inherit}
   .guest-banner{padding:9px 11px;gap:8px}
   .guest-banner p{font-size:.85em;line-height:1.3}
   #btn-guest-play{padding:11px 13px!important}
-  .mode-grid{gap:7px}
-  .mode-card{padding:9px 6px;gap:2px}
-  .mode-card .mode-ico{font-size:22px}
-  .mode-card .mode-name{font-size:.96em}
-  .mode-card .mode-desc{font-size:.74em}
+  .mode-grid{gap:6px}
+  .mode-card{padding:9px 12px;gap:10px}
+  .mode-card .mode-ico{font-size:21px;width:26px}
+  .mode-card .mode-name{font-size:.97em}
+  .mode-card .mode-desc{font-size:.76em}
   .mode-extra{padding:9px 11px}
   .seg button{padding:7px 11px;font-size:.86em}
   #bot-desc{margin-top:6px!important;font-size:.82em!important}
@@ -240,6 +252,13 @@ input{font:inherit}
   .garment-btn{width:46px;height:52px}
   .garment-btn svg{width:26px;height:26px}
   .garment-btn span{font-size:.55em}
+}
+@media (max-width:360px) and (max-height:700px){
+  .hero p{display:none}
+  .hero-board{width:54px;height:54px}
+  .guest-banner p{font-size:.8em}
+  .mode-card{padding:7px 10px}
+  .lobby-wrap{gap:6px}
 }
 @media (max-width:360px){
   .foot-side{width:96px}
@@ -260,7 +279,7 @@ input{font:inherit}
 .sheet-head h2{margin:0;font-size:1.25em;flex:1}
 .set-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 6px;border-bottom:1.5px solid var(--border)}
 .set-row .set-name{flex:1;font-weight:700}
-.set-row .set-val{color:var(--muted);font-weight:700;font-size:.92em;text-align:right}
+.set-row .set-val{color:var(--muted);font-weight:700;font-size:.92em;text-align:right;max-width:56%}
 .set-panel{padding:12px 6px;border-bottom:1.5px solid var(--border)}
 .toggle-grid{display:flex;flex-wrap:wrap;gap:7px}
 .toggle-grid button{padding:9px 13px;border-radius:11px;border:1.5px solid var(--border);background:var(--card2);font-weight:700;font-size:.9em;display:inline-flex;gap:6px;align-items:center}
@@ -347,34 +366,35 @@ input{font:inherit}
 
     <nav class="mode-grid" aria-label="Modo de jogo">
       <button class="mode-card" data-mode="bot" aria-pressed="true">
-        <span class="mode-ico">🤖</span><span class="mode-name">Vs. Bot</span>
-        <span class="mode-desc">Duelo contra o relógio do bot</span>
+        <span class="mode-ico">🤖</span>
+        <span class="mode-txt"><span class="mode-name">Vs. Bot</span><span class="mode-desc">Duelo contra o relógio do bot</span></span>
+        <span class="mode-check" aria-hidden="true">✓</span>
+      </button>
+      <button class="mode-card" data-mode="livre" aria-pressed="false">
+        <span class="mode-ico">🧘</span>
+        <span class="mode-txt"><span class="mode-name">Agilidade livre</span><span class="mode-desc">Sem relógio, só seu tempo</span></span>
+        <span class="mode-check" aria-hidden="true">✓</span>
       </button>
       <button class="mode-card" data-mode="solo" aria-pressed="false">
-        <span class="mode-ico">⏱️</span><span class="mode-name">Contrarrelógio</span>
-        <span class="mode-desc">10 rodadas, menor tempo total</span>
+        <span class="mode-ico">⏱️</span>
+        <span class="mode-txt"><span class="mode-name">Contrarrelógio</span><span class="mode-desc">10 rodadas, menor tempo total</span></span>
+        <span class="mode-check" aria-hidden="true">✓</span>
       </button>
       <button class="mode-card" data-mode="p2p" aria-pressed="false">
-        <span class="mode-ico">⚡</span><span class="mode-name">Sala P2P</span>
-        <span class="mode-desc">Amigo por código de 4 caracteres</span>
+        <span class="mode-ico">⚡</span>
+        <span class="mode-txt"><span class="mode-name">Sala P2P</span><span class="mode-desc">Amigo por código de 4 caracteres</span></span>
+        <span class="mode-check" aria-hidden="true">✓</span>
       </button>
       <button class="mode-card" data-mode="daily" aria-pressed="false">
-        <span class="mode-ico">📅</span><span class="mode-name">Desafio do dia</span>
-        <span class="mode-desc" id="daily-desc">5 rodadas iguais para todos hoje</span>
+        <span class="mode-ico">📅</span>
+        <span class="mode-txt"><span class="mode-name">Desafio do dia</span><span class="mode-desc" id="daily-desc">5 rodadas iguais para todos hoje</span></span>
+        <span class="mode-check" aria-hidden="true">✓</span>
       </button>
     </nav>
 
-    <section id="mode-extra-bot" class="card mode-extra">
-      <div class="row">
-        <strong style="flex:1">Dificuldade do bot</strong>
-        <div class="seg" role="group" aria-label="Dificuldade do bot">
-          <button data-diff="easy" aria-pressed="false">Fácil</button>
-          <button data-diff="medium" aria-pressed="true">Médio</button>
-          <button data-diff="hard" aria-pressed="false">Difícil</button>
-        </div>
-      </div>
-      <p id="bot-desc" style="margin:8px 0 0;color:var(--muted);font-size:.88em"></p>
-    </section>
+    <button id="mode-summary" class="mode-summary" aria-label="Abrir ajustes da partida">
+      <span class="ms-val" id="mode-summary-text"></span><span class="ms-go">Ajustes ›</span>
+    </button>
 
     <section id="mode-extra-p2p" class="card mode-extra hidden">
       <div id="p2p-status" class="p2p-status" role="status">Crie uma sala ou entre com o código de 4 caracteres de um amigo.</div>
@@ -405,23 +425,8 @@ input{font:inherit}
 
     <button id="btn-start" class="btn btn-primary display">INICIAR DUELO →</button>
 
-    <div class="lobby-actions">
-      <button id="btn-howto" class="btn btn-soft">❓ Como jogar</button>
-      <button id="btn-shop" class="btn btn-soft">🧶 Loja</button>
-      <button id="btn-config" class="btn btn-soft">🎛️ Partida</button>
-    </div>
-
-    <section class="card level-card" aria-label="Seu nível">
-      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap">
-        <strong id="level-title">Nível 1 · Aprendiz</strong>
-        <span id="level-next" style="color:var(--muted);font-size:.88em;font-weight:600"></span>
-      </div>
-      <div class="level-bar"><div id="level-fill" class="level-fill" style="width:0%"></div></div>
-      <p id="level-desc" style="margin:8px 0 0;color:var(--muted);font-size:.88em;line-height:1.4"></p>
-    </section>
-
-    <div class="stats-row" id="lobby-stats"></div>
-    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.3 · feito para validar no celular e no PC</div>
+    <button id="btn-howto" class="howto-link">❓ Como jogar</button>
+    <div class="version-line">ESTILO RUSH: Duel · Simulador v2.4</div>
   </div>
 </div>
 
@@ -455,6 +460,8 @@ input{font:inherit}
       <div class="round-info">
         <span class="pill">⏱️ <span id="round-clock">0,0s</span></span>
         <span class="pill hidden" id="total-clock-pill">Total <span id="total-clock">0,0s</span></span>
+        <span class="pill hidden" id="free-stats-pill">Média <span id="free-avg">--</span> · Precisão <span id="free-acc">100%</span></span>
+        <button id="btn-end-free" class="btn btn-soft hidden" style="padding:8px 14px">Encerrar sessão</button>
         <span class="pill hidden" id="freeze-pill" style="color:var(--rose);border-color:var(--rose)">❄️ Congelado <span id="freeze-count"></span></span>
       </div>
     </div>
@@ -516,22 +523,13 @@ input{font:inherit}
       <div><span class="howto-num">3</span><p><strong>Arraste o molde</strong> pelo tabuleiro (ou toque numa casa) até o recorte ficar igual ao da carta. Use <strong>Girar</strong> quando a peça estiver deitada ou de cabeça para baixo.</p></div>
       <div><span class="howto-num">4</span><p><strong>Bata a campainha!</strong> Acertou peça, lugar e giro: ponto seu. Bateu errado: você congela por 1,5 segundo — nada de sair batendo em tudo.</p></div>
       <div><span class="howto-num">💡</span><p><strong>Dica em etapas</strong> (10 moedas, uma vez por rodada): primeiro a peça, depois a região do tabuleiro, depois o lugar exato.</p></div>
+      <div><span class="howto-num">🧘</span><p><strong>Agilidade livre:</strong> sem relógio nem oponente. O cronômetro só mede seu tempo por rodada; errar a campainha não congela, só conta na precisão. Encerre quando quiser para ver média e recorde.</p></div>
       <div><span class="howto-num">⌨️</span><p>No PC: <strong>setas ou WASD</strong> movem, <strong>1 a 7</strong> trocam a peça, <strong>R</strong> gira e <strong>Espaço</strong> bate a campainha.</p></div>
     </div>
     <div class="stack">
       <button id="btn-start-tutorial" class="btn btn-primary">▶ Fazer o tutorial jogável</button>
       <button class="btn btn-soft" data-close="modal-howto">Entendi, voltar</button>
     </div>
-  </div>
-</div>
-
-<!-- ================= CONFIGURAÇÕES DA PARTIDA ================= -->
-<div id="modal-config" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="config-title">
-  <div class="sheet">
-    <div class="sheet-head"><h2 id="config-title">Configurações da partida</h2>
-      <button class="icon-btn" data-close="modal-config" aria-label="Fechar">✕</button></div>
-    <div id="config-rows"></div>
-    <p style="color:var(--muted);font-size:.88em;line-height:1.4">No duelo P2P, quem cria a sala manda nestas configurações e elas são sincronizadas para o convidado.</p>
   </div>
 </div>
 
@@ -546,7 +544,7 @@ input{font:inherit}
       <button id="btn-restore-defaults" class="btn btn-soft">Restaurar padrões</button>
       <button id="btn-reset-stats" class="btn btn-danger">Zerar estatísticas e moedas</button>
     </div>
-    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.3</p>
+    <p class="version-line" style="margin-top:14px">ESTILO RUSH: Duel · Simulador v2.4</p>
   </div>
 </div>
 
@@ -629,16 +627,17 @@ input{font:inherit}
 <script>
 'use strict';
 /* ================================================================
-   ESTILO RUSH: Duel — Simulador v2.3
+   ESTILO RUSH: Duel — Simulador v2.4
    Arquivo único, sem CDN no núcleo. PeerJS carrega sob demanda
    só ao usar a Sala P2P. Ao publicar como PWA: servir junto um
    sw.js (cache do index) — o registro abaixo já está pronto e
    protegido; a partir de file:// ele simplesmente não roda.
    ================================================================ */
-const VERSION = 'Simulador v2.3';
+const VERSION = 'Simulador v2.4';
 const $ = (id) => document.getElementById(id);
 const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const fmtS = (ms) => (ms/1000).toFixed(1).replace('.', ',') + 's';
+const plural = (n, um, muitos) => n + ' ' + (n===1 ? um : muitos);
 
 /* ---------- PWA pronto para publicar (sem o bug do btoa) ---------- */
 (function setupPWA(){
@@ -742,6 +741,7 @@ const DEFAULTS = {
          bot:{wins:0,losses:0}, p2p:{wins:0,losses:0},
          solo:{bestTotalMs:null, completions:0},
          daily:{lastDate:'', bestMs:null, completions:0},
+         livre:{bestAvgMs:null, bestRoundMs:null, sessions:0, rounds:0},
          tutorialDone:false},
   owned:{themes:['classico','pastel','contraste'], frames:['nenhuma']}
 };
@@ -759,6 +759,7 @@ function loadState(){
       S.stats.p2p = {...DEFAULTS.stats.p2p, ...((p.stats||{}).p2p||{})};
       S.stats.solo = {...DEFAULTS.stats.solo, ...((p.stats||{}).solo||{})};
       S.stats.daily = {...DEFAULTS.stats.daily, ...((p.stats||{}).daily||{})};
+      S.stats.livre = {...DEFAULTS.stats.livre, ...((p.stats||{}).livre||{})};
       S.owned = {...DEFAULTS.owned, ...(p.owned||{})};
     } else {
       /* importa da versão anterior (v2), se existir neste aparelho */
@@ -938,6 +939,7 @@ const match = {
   errors:0, hintStage:0, hintPaid:false, frozenUntil:0,
   botDeadline:0, botTotal:0, totalStart:0, dailyDate:'', tutorialStep:0,
   matchSeed:0, nextPrepared:null, decidedAt:0, advanceTimer:0, resolving:false,
+  free:{times:[], errors:0, bells:0, streak:0, bestStreak:0}, confirmYes:'leave',
   timers:new Set(), raf:0
 };
 let saveQueued = false;
@@ -958,13 +960,15 @@ function clearTimers(){
 }
 const oppName = () => match.mode==='bot' ? BOTS[S.config.difficulty].name
   : match.mode==='p2p' ? (p2p.oppName || 'Oponente')
-  : match.mode==='daily' ? 'Desafio' : 'Relógio';
+  : match.mode==='daily' ? 'Desafio'
+  : match.mode==='livre' ? 'Agilidade livre' : 'Relógio';
 /* nomes curtos só para o placar do topo (sem truncar feio); nome completo fica no aria-label e na barra do oponente */
 const shortFirst = (n, max=9) => { const f = String(n||'').trim().split(/\s+/)[0] || ''; return f.length>max ? f.slice(0,max-1)+'…' : f; };
 const myScoreName = () => S.profile.name ? shortFirst(S.profile.name) : 'Você';
 const oppScoreName = () => match.mode==='bot' ? BOTS[S.config.difficulty].short
   : match.mode==='p2p' ? shortFirst(p2p.oppName || 'Oponente')
-  : match.mode==='daily' ? 'Desafio' : 'Relógio';
+  : match.mode==='daily' ? 'Desafio'
+  : match.mode==='livre' ? 'Erros' : 'Relógio';
 
 function renderAvatarInto(el, prof){
   el.className = el.className.replace(/\bframe-\w+/g,'').trim();
@@ -1027,11 +1031,7 @@ function syncLobby(){
   $('guest-banner').classList.toggle('hidden', !(S.profile.guest && !S.stats.tutorialDone));
   document.querySelectorAll('.mode-card').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.mode === S.config.mode)));
-  $('mode-extra-bot').classList.toggle('hidden', S.config.mode !== 'bot');
   $('mode-extra-p2p').classList.toggle('hidden', S.config.mode !== 'p2p');
-  document.querySelectorAll('[data-diff]').forEach(b =>
-    b.setAttribute('aria-pressed', String(b.dataset.diff === S.config.difficulty)));
-  $('bot-desc').textContent = BOTS[S.config.difficulty].desc;
   const doneToday = S.stats.daily.lastDate === todayKey();
   $('daily-desc').textContent = doneToday
     ? `Feito hoje${S.stats.daily.bestMs ? ' · melhor ' + fmtS(S.stats.daily.bestMs) : ''} — pode repetir para treinar`
@@ -1047,26 +1047,30 @@ function syncLobby(){
   } else {
     startBtn.disabled = false;
     startBtn.textContent = S.config.mode==='bot' ? 'INICIAR DUELO →'
-      : S.config.mode==='solo' ? 'COMEÇAR CONTRARRELÓGIO →' : 'FAZER DESAFIO DO DIA →';
+      : S.config.mode==='solo' ? 'COMEÇAR CONTRARRELÓGIO →'
+      : S.config.mode==='livre' ? 'COMEÇAR SEM RELÓGIO →' : 'FAZER DESAFIO DO DIA →';
   }
-  const {cur, next} = levelInfo();
-  $('level-title').textContent = `Nível ${cur.level} · ${cur.name}`;
-  $('level-desc').textContent = cur.desc;
-  if (next){
-    const from = cur.need, span = next.need - from;
-    $('level-fill').style.width = clamp(((S.stats.totalCorrect-from)/span)*100,0,100) + '%';
-    $('level-next').textContent = `${S.stats.totalCorrect} acertos · faltam ${next.need - S.stats.totalCorrect} para o nível ${next.level}`;
-  } else {
-    $('level-fill').style.width = '100%';
-    $('level-next').textContent = `${S.stats.totalCorrect} acertos · nível máximo`;
-  }
-  const st = S.stats;
-  $('lobby-stats').innerHTML =
-    `<span>🔥 Sequência: <strong>${st.streak}</strong> (melhor: ${st.bestStreak})</span>` +
-    `<span>⚡ Rodada mais rápida: <strong>${st.bestRoundMs ? fmtS(st.bestRoundMs) : '--'}</strong></span>` +
-    `<span>🤖 Bot: <strong>${st.bot.wins}V × ${st.bot.losses}D</strong></span>` +
-    `<span>⚡ P2P: <strong>${st.p2p.wins}V × ${st.p2p.losses}D</strong></span>` +
-    `<span>⏱️ Contrarrelógio: <strong>${st.solo.bestTotalMs ? fmtS(st.solo.bestTotalMs) : '--'}</strong></span>`;
+  /* linha-resumo do modo (detalhes vivem nos Ajustes) */
+  const bot = BOTS[S.config.difficulty];
+  const diffName = {easy:'Fácil', medium:'Médio', hard:'Difícil'}[S.config.difficulty];
+  const ms = $('mode-summary'), mst = $('mode-summary-text');
+  if (S.config.mode==='bot'){
+    ms.classList.remove('hidden');
+    mst.textContent = `🤖 Bot: ${diffName} · ${bot.name} ${bot.icon} ${Math.round(bot.min/1000)}–${Math.round(bot.max/1000)}s`;
+    ms.dataset.openRow = 'Dificuldade do bot';
+  } else if (S.config.mode==='livre'){
+    ms.classList.remove('hidden');
+    mst.textContent = S.stats.livre.bestAvgMs
+      ? `🧘 Sem relógio · sua melhor média: ${fmtS(S.stats.livre.bestAvgMs)} por rodada`
+      : '🧘 Sem relógio · acerte no seu ritmo, a gente mede';
+    ms.dataset.openRow = 'Agilidade livre (recorde)';
+  } else if (S.config.mode==='solo'){
+    ms.classList.remove('hidden');
+    mst.textContent = S.stats.solo.bestTotalMs
+      ? `⏱️ Seu recorde: ${fmtS(S.stats.solo.bestTotalMs)} nas 10 rodadas`
+      : '⏱️ 10 rodadas seguidas, menor tempo total';
+    ms.dataset.openRow = 'Contrarrelógio (recorde)';
+  } else ms.classList.add('hidden');
   /* prévia do tabuleiro no lobby */
   const preview = generateBoard(hashSeed('previa-' + todayKey())).board;
   $('hero-board-svg').innerHTML = boardSVG(preview, S.config.theme, S.config.showGrid);
@@ -1078,12 +1082,27 @@ function buildRows(container, rows){
   container.innerHTML = '';
   let openPanel = null;
   for (const row of rows){
+    if (row.section){
+      const h = document.createElement('div');
+      h.className = 'set-section'; h.textContent = row.section;
+      container.appendChild(h); continue;
+    }
     const btn = document.createElement('button');
+    btn.dataset.rowName = row.name;
     btn.className = 'set-row';
     btn.setAttribute('aria-expanded','false');
     btn.innerHTML = `<span class="set-name">${row.name}</span><span class="set-val">${row.value()}</span><span aria-hidden="true">›</span>`;
     const panel = document.createElement('div');
     panel.className = 'set-panel hidden';
+    if (row.info){
+      btn.classList.add('info'); btn.removeAttribute('aria-expanded');
+      btn.querySelector('span[aria-hidden]')?.remove();
+      container.appendChild(btn); continue;
+    }
+    if (row.action){
+      btn.addEventListener('click', row.action);
+      container.appendChild(btn); continue;
+    }
     btn.addEventListener('click', () => {
       const willOpen = panel.classList.contains('hidden');
       if (openPanel && openPanel !== panel){
@@ -1117,14 +1136,39 @@ function segControl(options, current, onPick){
   return wrap;
 }
 const themeName = () => THEMES[S.config.theme].name;
-function buildConfigRows(){
-  buildRows($('config-rows'), [
-    {name:'Coleção de tecido', value:themeName, render:(panel, refresh)=>{
-      const opts = Object.entries(THEMES).filter(([id])=>S.owned.themes.includes(id))
-        .map(([id,t])=>({value:id,label:t.name}));
-      panel.replaceChildren(segControl(opts, S.config.theme, v=>{
-        S.config.theme=v; saveState(); refresh(); syncLobby();
-      }));
+function openSettings(rowName=null){
+  buildSettingsRows();
+  $('modal-settings').classList.remove('hidden');
+  if (rowName){
+    const btn = $('settings-rows').querySelector(`[data-row-name="${rowName}"]`);
+    if (btn && !btn.classList.contains('info')){
+      btn.click();
+      btn.scrollIntoView({block:'center'});
+    }
+  }
+}
+function buildSettingsRows(){
+  const {cur, next} = levelInfo();
+  const st = S.stats;
+  const acertos = plural(st.totalCorrect, 'acerto', 'acertos');
+  const paraSubir = next
+    ? `faltam ${plural(next.need - st.totalCorrect, 'acerto', 'acertos')} · nível ${next.level}`
+    : 'nível máximo alcançado';
+  const diffName = {easy:'Fácil', medium:'Médio', hard:'Difícil'}[S.config.difficulty];
+  buildRows($('settings-rows'), [
+    {section:'Partida'},
+    {name:'Dificuldade do bot', value:()=>diffName + ' · ' + BOTS[S.config.difficulty].name, render:(panel,refresh)=>{
+      const wrap = document.createElement('div');
+      wrap.appendChild(segControl(
+        [{value:'easy',label:'Fácil 🐢'},{value:'medium',label:'Médio ✂️'},{value:'hard',label:'Difícil 👑'}],
+        S.config.difficulty, v=>{ S.config.difficulty=v; saveState(); refresh(); syncLobby();
+          panel.querySelector('.bot-desc-p').textContent = BOTS[v].desc; }));
+      const p = document.createElement('p');
+      p.className='bot-desc-p';
+      p.style.cssText='margin:10px 0 0;color:var(--muted);font-size:.9em;line-height:1.4';
+      p.textContent = BOTS[S.config.difficulty].desc;
+      wrap.appendChild(p);
+      panel.replaceChildren(wrap);
     }},
     {name:'Meta de pontos (bot e P2P)', value:()=>S.config.targetScore + ' pts', render:(panel,refresh)=>{
       panel.replaceChildren(segControl(
@@ -1149,6 +1193,13 @@ function buildConfigRows(){
       }
       panel.replaceChildren(wrap);
     }},
+    {name:'Coleção de tecido', value:themeName, render:(panel,refresh)=>{
+      const opts = Object.entries(THEMES).filter(([id])=>S.owned.themes.includes(id))
+        .map(([id,t])=>({value:id,label:t.name}));
+      panel.replaceChildren(segControl(opts, S.config.theme, v=>{
+        S.config.theme=v; saveState(); refresh(); syncLobby();
+      }));
+    }},
     {name:'Placa do molde', value:()=>({translucida:'Translúcida',contorno:'Só contorno',solida:'Sólida'})[S.config.plate],
      render:(panel,refresh)=>{
       panel.replaceChildren(segControl(
@@ -1159,22 +1210,26 @@ function buildConfigRows(){
       panel.replaceChildren(segControl(
         [{value:true,label:'Ligada'},{value:false,label:'Desligada'}],
         S.config.showGrid, v=>{ S.config.showGrid=v; saveState(); refresh(); syncLobby(); }));
-    }}
-  ]);
-}
-function buildSettingsRows(){
-  buildRows($('settings-rows'), [
+    }},
+    {section:'Progressão e estatísticas'},
+    {name:`Nível ${cur.level} · ${cur.name}`, value:()=>acertos, info:true},
+    {name:'Para subir de nível', value:()=>paraSubir, info:true},
+    {name:'Sequência de acertos', value:()=>`${st.streak} (melhor: ${st.bestStreak})`, info:true},
+    {name:'Rodada mais rápida', value:()=>st.bestRoundMs ? fmtS(st.bestRoundMs) : '--', info:true},
+    {name:'Vs. Bot', value:()=>`${st.bot.wins}V × ${st.bot.losses}D`, info:true},
+    {name:'Sala P2P', value:()=>`${st.p2p.wins}V × ${st.p2p.losses}D`, info:true},
+    {name:'Contrarrelógio (recorde)', value:()=>st.solo.bestTotalMs ? fmtS(st.solo.bestTotalMs) : '--', info:true},
+    {name:'Desafio do dia (melhor)', value:()=>st.daily.bestMs ? fmtS(st.daily.bestMs) : '--', info:true},
+    {name:'Agilidade livre (recorde)', value:()=>st.livre.bestAvgMs ? fmtS(st.livre.bestAvgMs) + ' de média' : '--', info:true},
+    {section:'Loja'},
+    {name:'Loja do ateliê', value:()=>'🪙 ' + S.stats.coins, action:()=>{
+      $('modal-settings').classList.add('hidden'); buildShop(); $('modal-shop').classList.remove('hidden');
+    }},
+    {section:'Aparência e acessibilidade'},
     {name:'Tema do aplicativo', value:()=>S.config.appTheme==='dark'?'Escuro':'Claro', render:(panel,refresh)=>{
       panel.replaceChildren(segControl(
         [{value:'dark',label:'🌙 Escuro'},{value:'light',label:'☀️ Claro'}],
         S.config.appTheme, v=>{ S.config.appTheme=v; saveState(); refresh(); syncLobby(); }));
-    }},
-    {name:'Coleção de tecido', value:themeName, render:(panel,refresh)=>{
-      const opts = Object.entries(THEMES).filter(([id])=>S.owned.themes.includes(id))
-        .map(([id,t])=>({value:id,label:t.name}));
-      panel.replaceChildren(segControl(opts, S.config.theme, v=>{
-        S.config.theme=v; saveState(); refresh(); syncLobby();
-      }));
     }},
     {name:'Tamanho da fonte', value:()=>({p:'Pequena',m:'Média',g:'Grande'})[S.config.font], render:(panel,refresh)=>{
       panel.replaceChildren(segControl(
@@ -1190,6 +1245,13 @@ function buildSettingsRows(){
       panel.replaceChildren(segControl(
         [{value:true,label:'Ligada'},{value:false,label:'Desligada'}],
         S.config.vibrate, v=>{ S.config.vibrate=v; saveState(); refresh(); if(v) buzz(40); }));
+    }},
+    {section:'Perfil e sobre'},
+    {name:'Meu perfil', value:()=>playerName(), action:()=>{
+      $('modal-settings').classList.add('hidden'); openProfile();
+    }},
+    {name:'Como jogar', value:()=>'tutorial', action:()=>{
+      $('modal-settings').classList.add('hidden'); $('modal-howto').classList.remove('hidden');
     }}
   ]);
 }
@@ -1288,6 +1350,7 @@ function startMatch(mode, remoteCfg=null, startAtLocal=null){
   const cfg = remoteCfg || matchSettingsFor(mode);
   match.mode = mode; match.active = true; match.paused = false;
   match.scoreMe = 0; match.scoreOpp = 0; match.coinsEarned = 0; match.history = [];
+  match.free = {times:[], errors:0, bells:0, streak:0, bestStreak:0};
   match.garments = cfg.garments.filter(g=>GARMENTS[g]);
   match.rotations = cfg.rotations; match.half = !!cfg.half;
   match.theme = THEMES[cfg.theme] ? cfg.theme : 'classico';
@@ -1440,16 +1503,17 @@ function updateStencilTransform(){
 function updateHUD(){
   $('game-score-me').textContent = match.scoreMe;
   $('game-score-opp').textContent = match.scoreOpp;
-  $('score-me-name').textContent = myScoreName();
-  $('score-opp-name').textContent = oppScoreName();
+  $('score-me-name').textContent = match.mode==='livre' ? '' : myScoreName();
+  $('score-opp-name').textContent = match.mode==='livre' ? '' : oppScoreName();
   $('score-me-ico').textContent = S.profile.avatarType==='image' ? '🧵' : (S.profile.avatarValue || '🧵');
   $('score-opp-ico').textContent = match.mode==='bot' ? BOTS[S.config.difficulty].icon
     : match.mode==='p2p' ? ((p2p.oppProfile && p2p.oppProfile.avatarValue) || '⚡')
-    : match.mode==='daily' ? '📅' : '⏱️';
+    : match.mode==='daily' ? '📅' : match.mode==='livre' ? '🧘' : '⏱️';
   $('score-box').setAttribute('aria-label',
     `Placar: ${playerName()} ${match.scoreMe} a ${match.scoreOpp} ${oppName()}`);
   $('game-target-cap').textContent =
-    (match.mode==='solo'||match.mode==='daily') ? `/${match.totalRounds} rodadas` : `/${match.targetScore}`;
+    (match.mode==='solo'||match.mode==='daily') ? `/${match.totalRounds} rodadas`
+    : match.mode==='livre' ? 'acertos × erros' : `/${match.targetScore}`;
   $('game-status-text').textContent =
     `Rodada ${match.round}` + (match.mode==='p2p' && p2p.pingMs ? ` · ${p2p.pingMs}ms${p2p.jitterMs!==null?' ±'+p2p.jitterMs:''}` : '');
   $('game-coins').textContent = S.stats.coins;
@@ -1457,11 +1521,20 @@ function updateHUD(){
   $('btn-hint').disabled = match.mode==='p2p' || match.mode==='tutorial';
   $('btn-hint').title = match.mode==='p2p' ? 'Dica desativada no duelo P2P, para ser justo' : 'Dica em etapas';
   $('total-clock-pill').classList.toggle('hidden', !(match.mode==='solo'||match.mode==='daily'));
+  $('free-stats-pill').classList.toggle('hidden', match.mode!=='livre');
+  $('btn-end-free').classList.toggle('hidden', match.mode!=='livre');
+  if (match.mode==='livre'){
+    const t = match.free.times;
+    $('free-avg').textContent = t.length ? fmtS(t.reduce((a,b)=>a+b,0)/t.length) : '--';
+    $('free-acc').textContent = match.free.bells
+      ? Math.round(100*(match.free.bells-match.free.errors)/match.free.bells) + '%' : '100%';
+  }
   const bot = BOTS[S.config.difficulty];
   $('opp-bar-name').textContent =
     match.mode==='bot' ? `${bot.icon} ${bot.name} procurando…`
     : match.mode==='p2p' ? `⚡ ${p2p.oppName||'Oponente'} procurando…`
     : match.mode==='daily' ? '📅 Desafio do dia — sem oponente, só o relógio'
+    : match.mode==='livre' ? '🧘 Sem relógio nem oponente — erro não congela, só conta na precisão'
     : match.mode==='tutorial' ? '🎓 Tutorial guiado'
     : '⏱️ Contrarrelógio — 10 rodadas no menor tempo';
   if (match.mode!=='bot') $('opp-bar-time').textContent='';
@@ -1533,12 +1606,25 @@ function onRoundWin(source='bell', advanceMs=null){
   S.stats.totalCorrect += 1;
   if (!S.stats.bestRoundMs || elapsed < S.stats.bestRoundMs) S.stats.bestRoundMs = Math.round(elapsed);
   const award = match.mode==='tutorial' ? {total:0} : awardRound(elapsed);
-  match.history.push({round:match.round, result:'win', ms:Math.round(elapsed), coins:award.total});
+  match.history.push({round:match.round, result:'win', ms:Math.round(elapsed), coins:award.total,
+                      errors:match.mode==='livre' ? match.errors : 0});
+  if (match.mode==='livre'){
+    match.free.times.push(Math.round(elapsed));
+    match.free.bells += 1;
+    match.free.streak += 1;
+    match.free.bestStreak = Math.max(match.free.bestStreak, match.free.streak);
+    if (!S.stats.livre.bestRoundMs || elapsed < S.stats.livre.bestRoundMs)
+      S.stats.livre.bestRoundMs = Math.round(elapsed);
+  }
   match.decidedAt = performance.now();
   saveSoon(); updateHUD();
   AudioFX.play('bell'); buzz([40,40,80]);
   requestAnimationFrame(launchConfetti);
-  showSticker('🎉', award.total ? `CRAVOU! +${award.total} 🪙` : 'CRAVOU!');
+  if (match.mode==='livre'){
+    const t = match.free.times, avg = t.reduce((a,b)=>a+b,0)/t.length;
+    const best = Math.min(...t);
+    showSticker('🧘', `${fmtS(elapsed)} · média ${fmtS(avg)} · melhor ${fmtS(best)}`);
+  } else showSticker('🎉', award.total ? `CRAVOU! +${award.total} 🪙` : 'CRAVOU!');
   if (match.mode==='tutorial'){ later(finishTutorial, 1000); return; }
   scheduleAdvance(advanceMs ?? 900);
 }
@@ -1588,6 +1674,7 @@ function skipCelebration(){
 }
 function advanceAfterRound(){
   if (!match.active) return;
+  if (match.mode==='livre'){ startRound(match.round + 1); return; }
   if (match.mode==='solo' || match.mode==='daily'){
     if (match.round >= match.totalRounds){ showSummary(); return; }
     startRound(match.round + 1);
@@ -1639,6 +1726,25 @@ function claimBell(atMs){
         scheduleClaimRetry(300);
       }
     } else onRoundWin();
+    return;
+  }
+  if (match.mode==='livre'){
+    /* sem timer: erro não congela (não distorce a medição), só conta na precisão */
+    match.errors += 1;
+    match.free.errors += 1; match.free.bells += 1; match.free.streak = 0; match.scoreOpp = match.free.errors;
+    S.stats.streak = 0; saveSoon(); updateHUD();
+    AudioFX.play('error'); buzz(70);
+    bell.classList.add('animate-shake');
+    setTimeout(()=>bell.classList.remove('animate-shake'), 400);
+    let msg = 'Errou — registrado na precisão. Segue o jogo!';
+    if (match.errors >= 2){
+      const wrong = [];
+      if (match.player.stencil !== match.target.stencil) wrong.push('a peça');
+      if (match.player.row !== match.target.row || match.player.col !== match.target.col) wrong.push('o lugar');
+      if (match.player.rotation !== match.target.rotation) wrong.push('o giro');
+      msg = 'Confira ' + wrong.join(' e ');
+    }
+    showSticker('🧘', msg, 'linear-gradient(135deg,#d97706,#e11d48)');
     return;
   }
   /* campainha errada: congela 1,5s */
@@ -1707,7 +1813,31 @@ function showSummary(){
   const wins = match.history.filter(h=>h.result==='win');
   const avg = wins.length ? wins.reduce((a,h)=>a+h.ms,0)/wins.length : 0;
   let title, emoji, subtitle, cells = [];
-  if (match.mode==='solo'){
+  if (match.mode==='livre'){
+    const t = match.free.times;
+    const avg = t.length ? t.reduce((a,b)=>a+b,0)/t.length : 0;
+    const sorted = [...t].sort((a,b)=>a-b);
+    const median = t.length ? (sorted.length%2 ? sorted[(sorted.length-1)/2]
+      : (sorted[sorted.length/2-1]+sorted[sorted.length/2])/2) : 0;
+    const best = t.length ? Math.min(...t) : 0;
+    const acc = match.free.bells ? Math.round(100*(match.free.bells-match.free.errors)/match.free.bells) : 100;
+    const prevBestAvg = S.stats.livre.bestAvgMs;
+    const isRecord = t.length >= 5 && (!prevBestAvg || avg < prevBestAvg);
+    if (isRecord) S.stats.livre.bestAvgMs = Math.round(avg);
+    S.stats.livre.sessions += 1;
+    S.stats.livre.rounds += t.length;
+    emoji = '🧘';
+    title = isRecord ? 'Nova melhor média!' : 'Sessão de agilidade';
+    subtitle = `${plural(t.length,'rodada','rodadas')} sem relógio${isRecord ? ' · recorde de média (5+ rodadas)' : t.length<5 ? ' · recorde de média vale a partir de 5 rodadas' : ''}`;
+    cells = [['Média por rodada', t.length ? fmtS(avg) : '--'],
+             ['Mediana', t.length ? fmtS(median) : '--'],
+             ['Melhor rodada', t.length ? fmtS(best) : '--'],
+             ['Precisão', acc + '%'],
+             ['Maior sequência', match.free.bestStreak],
+             ['Moedas ganhas','+'+match.coinsEarned]];
+    lastSummaryText = `🧘 ESTILO RUSH: Duel — agilidade livre: ${plural(t.length,'rodada','rodadas')}, média ${fmtS(avg)}, melhor ${fmtS(best)}, precisão ${acc}%!`;
+    if (isRecord){ AudioFX.play('fanfare'); launchConfetti(); }
+  } else if (match.mode==='solo'){
     const prevBest = S.stats.solo.bestTotalMs;
     const isRecord = !prevBest || totalMs < prevBest;
     if (isRecord) S.stats.solo.bestTotalMs = Math.round(totalMs);
@@ -1753,9 +1883,10 @@ function showSummary(){
   $('summary-grid').innerHTML = cells.map(([k,v]) =>
     `<div class="summary-cell"><div class="k">${k}</div><div class="v">${v}</div></div>`).join('');
   $('summary-history').innerHTML = match.history.map(h =>
-    `<div><span>Rodada ${h.round} ${h.result==='win'?'🟩 acertou':h.result==='tie'?'📸 empate':'🟥 oponente'}</span><span>${fmtS(h.ms)}${h.coins?' · +'+h.coins+' 🪙':''}</span></div>`).join('')
+    `<div><span>Rodada ${h.round} ${h.result==='win'?'🟩 acertou':h.result==='tie'?'📸 empate':'🟥 oponente'}${h.errors?` · ${plural(h.errors,'erro','erros')}`:''}</span><span>${fmtS(h.ms)}${h.coins?' · +'+h.coins+' 🪙':''}</span></div>`).join('')
     || '<div><span>Sem rodadas registradas</span></div>';
-  $('btn-rematch').textContent = match.mode==='p2p' ? '↻ Revanche (os dois prontos)' : '↻ Jogar de novo';
+  $('btn-rematch').textContent = match.mode==='p2p' ? '↻ Revanche (os dois prontos)'
+    : match.mode==='livre' ? '↻ Nova sessão' : '↻ Jogar de novo';
   $('modal-summary').classList.remove('hidden');
   syncLobby();
 }
@@ -1906,6 +2037,7 @@ document.addEventListener('visibilitychange', ()=>{
     match.paused = true; match.pausedAt = performance.now();
     $('confirm-title').textContent = 'Jogo pausado';
     $('confirm-text').textContent = 'Você trocou de aplicativo, então o relógio parou. Volte quando estiver pronto — sem pressa.';
+    match.confirmYes = 'leave';
     $('btn-confirm-yes').textContent = 'Sair para o lobby';
     $('btn-confirm-no').textContent = 'Continuar jogando';
     $('modal-confirm').classList.remove('hidden');
@@ -2585,9 +2717,6 @@ function bindUI(){
     S.config.mode = b.dataset.mode; saveState(); syncLobby();
     if (S.config.mode==='p2p') warmBroker();
   }));
-  document.querySelectorAll('[data-diff]').forEach(b=>b.addEventListener('click', ()=>{
-    S.config.difficulty = b.dataset.diff; saveState(); syncLobby();
-  }));
   $('btn-start').addEventListener('click', ()=>{
     AudioFX.init();
     if (S.config.mode==='p2p'){
@@ -2614,9 +2743,8 @@ function bindUI(){
   $('btn-howto').addEventListener('click', ()=>$('modal-howto').classList.remove('hidden'));
   $('btn-start-tutorial').addEventListener('click', startTutorial);
   $('btn-tutorial-exit').addEventListener('click', ()=>leaveToLobby(false));
-  $('btn-config').addEventListener('click', ()=>{ buildConfigRows(); $('modal-config').classList.remove('hidden'); });
-  $('btn-open-settings').addEventListener('click', ()=>{ buildSettingsRows(); $('modal-settings').classList.remove('hidden'); });
-  $('btn-shop').addEventListener('click', ()=>{ buildShop(); $('modal-shop').classList.remove('hidden'); });
+  $('btn-open-settings').addEventListener('click', ()=>openSettings());
+  $('mode-summary').addEventListener('click', ()=>openSettings($('mode-summary').dataset.openRow || null));
   $('btn-edit-profile').addEventListener('click', openProfile);
   document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click', ()=>{
     $(b.dataset.close).classList.add('hidden');
@@ -2651,21 +2779,39 @@ function bindUI(){
     requestAnimationFrame((ts)=>{ latency.rotate.push(ts-at); if (latency.rotate.length>60) latency.rotate.shift(); }); });
   bindPress($('btn-bell'), (at)=>claimBell(at));
   bindPress($('btn-hint'), ()=>useHint());
-  $('btn-back-lobby').addEventListener('click', ()=>{
+  const askLeave = ()=>{
     if (match.mode==='tutorial'){ leaveToLobby(false); return; }
-    if (match.active){
-      match.paused = true; match.pausedAt = performance.now();
+    if (!match.active){ leaveToLobby(true); return; }
+    match.paused = true; match.pausedAt = performance.now();
+    if (match.mode==='livre'){
+      match.confirmYes = 'summary';
+      $('confirm-title').textContent='Encerrar a sessão?';
+      $('confirm-text').textContent = match.free.times.length
+        ? `Você fez ${plural(match.free.times.length,'rodada','rodadas')} até aqui. Encerrar mostra o resumo com média, precisão e sequência.`
+        : 'Você ainda não acertou nenhuma rodada. Encerrar volta ao lobby.';
+      $('btn-confirm-yes').textContent='Encerrar e ver resumo';
+    } else {
+      match.confirmYes = 'leave';
       $('confirm-title').textContent='Sair da partida?';
       $('confirm-text').textContent = match.mode==='p2p'
         ? 'Você vai sair da sala e o oponente será avisado. O placar desta partida se perde.'
         : 'O placar desta partida se perde. Suas moedas e estatísticas já salvas continuam.';
       $('btn-confirm-yes').textContent='Sim, sair';
-      $('btn-confirm-no').textContent='Continuar jogando';
-      $('modal-confirm').classList.remove('hidden');
+    }
+    $('btn-confirm-no').textContent='Continuar jogando';
+    $('modal-confirm').classList.remove('hidden');
+  };
+  $('btn-back-lobby').addEventListener('click', askLeave);
+  $('btn-end-free').addEventListener('click', askLeave);
+  $('btn-confirm-no').addEventListener('click', resumeFromPause);
+  $('btn-confirm-yes').addEventListener('click', ()=>{
+    $('modal-confirm').classList.add('hidden');
+    if (match.confirmYes==='summary' && match.mode==='livre'){
+      match.paused = false;
+      if (match.free.times.length) showSummary();
+      else leaveToLobby(false);
     } else leaveToLobby(true);
   });
-  $('btn-confirm-no').addEventListener('click', resumeFromPause);
-  $('btn-confirm-yes').addEventListener('click', ()=>leaveToLobby(true));
   $('btn-reaction-toggle').addEventListener('click', ()=>{
     const pop=$('reaction-popover');
     pop.classList.toggle('hidden');
